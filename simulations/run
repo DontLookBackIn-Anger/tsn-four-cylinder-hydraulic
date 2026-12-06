@@ -1,0 +1,7 @@
+#!/bin/sh
+# 快捷启动 Qtenv 图形化仿真界面（可传入 -c ExpD_Tsn8021Qbv 等参数）
+cd "$(dirname "$0")"
+INET_PROJ="${INET_PROJ:-$HOME/inet-4.7.0}"
+opp_run -u Qtenv -n ".:../src:$INET_PROJ/src" \
+  -l "$INET_PROJ/src/INET" \
+  -l ../src/libtsn-four-cylinder-hydraulic.so "$@"

@@ -1,0 +1,8 @@
+<script>
+  <at t="3.0s">
+    <shutdown module="controllerNode1"/>
+  </at>
+  <at t="3.4s">
+    <startup module="controllerNode1"/>
+  </at>
+</script>

@@ -1,0 +1,11 @@
+out/
+src/*.so
+src/*/*_m.cc
+src/*/*_m.h
+simulations/results/*.sca
+simulations/results/*.vec
+simulations/results/*.vci
+simulations/results/*.elog
+__pycache__/
+*.pyc
+.DS_Store

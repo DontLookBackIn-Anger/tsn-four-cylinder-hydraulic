@@ -1,0 +1,88 @@
+{
+  "solver": "M06-Exact-TDMA-Qbv-CoScheduler-v1",
+  "feasible": true,
+  "spec": {
+    "num_cylinders": 4,
+    "link_rate_mbps": 100.0,
+    "prop_delay_us": 10.0,
+    "switch_proc_us": 2.0,
+    "hops_one_way": 2,
+    "sensor_frame_bytes": 128,
+    "cmd_frame_bytes": 128,
+    "sync_frame_bytes": 112,
+    "bg_max_frame_bytes": 1442,
+    "compute_time_us": 50.0,
+    "sample_period_us": 10000.0,
+    "deadline_us": 500.0,
+    "gcl_cycle_us": 1000.0,
+    "safety_margin_us": 15.0
+  },
+  "derived": {
+    "sensor_tx_us": 10.24,
+    "cmd_tx_us": 10.24,
+    "sync_tx_us": 8.96,
+    "one_way_sensor_us": 42.48,
+    "one_way_cmd_us": 42.48,
+    "slot_stride_us": 26,
+    "worst_case_e2e_us": 134.96,
+    "all_loops_finish_us": 212.96,
+    "deadline_margin_us": 365.04
+  },
+  "loops": [
+    {
+      "cylinder": 1,
+      "hyd_node": "hydNode1",
+      "controller_node": "controllerNode1",
+      "sample_phase_offset_us": 0,
+      "ctrl_release_us": 42.48,
+      "ctrl_finish_us": 92.48,
+      "actuator_apply_us": 134.96,
+      "wcrt_e2e_us": 134.96,
+      "deadline_ok": true
+    },
+    {
+      "cylinder": 2,
+      "hyd_node": "hydNode2",
+      "controller_node": "controllerNode2",
+      "sample_phase_offset_us": 26,
+      "ctrl_release_us": 68.48,
+      "ctrl_finish_us": 118.48,
+      "actuator_apply_us": 160.96,
+      "wcrt_e2e_us": 134.96,
+      "deadline_ok": true
+    },
+    {
+      "cylinder": 3,
+      "hyd_node": "hydNode3",
+      "controller_node": "controllerNode3",
+      "sample_phase_offset_us": 52,
+      "ctrl_release_us": 94.48,
+      "ctrl_finish_us": 144.48,
+      "actuator_apply_us": 186.96,
+      "wcrt_e2e_us": 134.96,
+      "deadline_ok": true
+    },
+    {
+      "cylinder": 4,
+      "hyd_node": "hydNode4",
+      "controller_node": "controllerNode4",
+      "sample_phase_offset_us": 78,
+      "ctrl_release_us": 120.48,
+      "ctrl_finish_us": 170.48,
+      "actuator_apply_us": 212.96,
+      "wcrt_e2e_us": 134.96,
+      "deadline_ok": true
+    }
+  ],
+  "gcl": {
+    "cycle_us": 1000.0,
+    "control_open_us": 230.0,
+    "background_open_us": 770.0,
+    "recommended_guard_band_us": 115.36,
+    "control_duty_ratio": 0.23,
+    "gate_bg_initially_open": false,
+    "gate_bg_durations": "[230us, 770us]",
+    "gate_ctrl_initially_open": true,
+    "gate_ctrl_durations": "[230us, 770us]"
+  }
+}

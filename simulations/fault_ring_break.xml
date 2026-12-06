@@ -1,0 +1,8 @@
+<script>
+  <at t="3.0s">
+    <crash module="switchUpper"/>
+  </at>
+  <at t="5.5s">
+    <startup module="switchUpper"/>
+  </at>
+</script>

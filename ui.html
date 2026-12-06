@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSN-HYD4 Lab · 基于TSN的四液压缸分布式同步控制仿真工作台</title>
+<style>
+:root{
+  --navy:#132a3c; --navy2:#1c3b52; --teal:#0c7a85; --teal-light:#e2f3f4;
+  --bg:#edf3f6; --card:#ffffff; --line:#d2e0e7; --ink:#173042; --muted:#5a7485;
+  --ok:#14865b; --warn:#c97a16; --bad:#c73838;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;font-size:14px}
+.sidebar{width:236px;background:var(--navy);color:#dbe9f1;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+.brand{padding:20px 18px 16px;border-bottom:1px solid #254760}
+.brand .tag{font-size:10px;letter-spacing:.16em;color:#62cad2;font-weight:700}
+.brand h1{margin:4px 0 2px;font-size:18px;color:#fff}
+.brand .sub{font-size:11px;color:#8fb0c4}
+.nav{padding:12px 10px;flex:1;overflow-y:auto}
+.nav button{width:100%;text-align:left;background:transparent;border:0;color:#cfe2ed;padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:9px;margin-bottom:4px;font-size:13.5px;transition:.15s}
+.nav button:hover{background:var(--navy2)}
+.nav button.active{background:var(--teal);color:#fff;font-weight:600}
+.nav .code{font-size:11px;opacity:.75;font-family:monospace;min-width:26px}
+.side-footer{padding:12px 14px;border-top:1px solid #254760;font-size:11.5px;color:#93b4c7}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#f0a500}
+.status-dot.online{background:#22c55e}
+.main{flex:1;padding:22px 26px;max-width:1380px;width:100%;overflow-x:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.topbar h2{margin:0;font-size:21px;color:var(--navy)}
+.topbar .desc{font-size:12.5px;color:var(--muted);margin-top:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:#09636c}
+.btn.secondary{background:#1e4a66;border-color:#1e4a66;color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.page{display:none}
+.page.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 14px}
+.kpi .label{font-size:11.5px;color:var(--muted)}
+.kpi .val{font-size:21px;font-weight:700;color:var(--teal);margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .sub{font-size:11px;color:#738e9e;margin-top:2px}
+.grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.grid-equal{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--teal-light);color:var(--teal)}
+.pill.warn{background:#fff3e0;color:var(--warn)}
+.pill.ok{background:#e3f7ee;color:var(--ok)}
+canvas.chart{width:100%;height:260px;display:block;border-radius:6px;background:#fafdfe;border:1px solid #e3edf2}
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;color:var(--muted);font-weight:600}
+.field input,.field select{padding:7px 10px;border:1px solid #c5d7e0;border-radius:7px;font-size:13px;color:var(--ink);background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{border:1px solid #d7e4ea;padding:8px 10px;text-align:left}
+th{background:#eaf2f5;color:#1b4b60;font-weight:700}
+tbody tr:nth-child(even){background:#f8fbfc}
+.math-box{background:#f3f8fa;border-left:4px solid var(--teal);padding:10px 14px;border-radius:6px;font-family:Cambria,"Times New Roman",serif;font-size:14.5px;margin:8px 0;color:#173d52}
+.log-box{background:#102230;color:#d6f1f8;font-family:Consolas,monospace;font-size:11.5px;padding:12px;border-radius:8px;height:190px;overflow-y:auto;white-space:pre-wrap;line-height:1.5}
+.press-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.grid-2,.grid-equal{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){body{flex-direction:column}.sidebar{width:100%;height:auto;position:static}.kpi-grid{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="tag">OMNeT++ / INET · TSN LAB</div>
+    <h1>TSN-HYD4 Lab</h1>
+    <div class="sub">四液压缸分布式同步控制工作台</div>
+  </div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="h01"><span class="code">H01</span>仿真总览</button>
+    <button data-page="h02"><span class="code">H02</span>设备与网络拓扑</button>
+    <button data-page="h03"><span class="code">H03</span>液压模型与参数</button>
+    <button data-page="h04"><span class="code">H04</span>同步控制算法</button>
+    <button data-page="h05"><span class="code">H05</span>网络与TSN调度</button>
+    <button data-page="h06"><span class="code">H06</span>故障与扰动注入</button>
+    <button data-page="h07"><span class="code">H07</span>实验结果与对照</button>
+  </nav>
+  <div class="side-footer">
+    <div><span class="status-dot" id="backendDot"></span><span id="backendStatus">检测后端中...</span></div>
+    <div style="margin-top:4px;opacity:.8">支持离线 JS / Python / OMNeT++ INET</div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h2 id="pageTitle">H01 仿真总览与闭环监控</h2>
+      <div class="desc" id="pageDesc">四液压缸分布式同步控制闭环响应、同步误差与关键性能指标实时观测</div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" onclick="runFastSim()">▶ 运行快速仿真</button>
+      <button class="btn secondary" id="btnLoadOmnet" onclick="switchPage('h05')">⚡ OMNeT++ TSN 仿真</button>
+      <button class="btn" onclick="exportCSV()">⬇ 导出 CSV</button>
+    </div>
+  </div>
+
+  <!-- H01: 仿真总览 -->
+  <section id="h01" class="page active">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">最大同步误差</div><div class="val" id="kpiMaxSync">--</div><div class="sub">max(y) - min(y)</div></div>
+      <div class="kpi"><div class="label">末端同步误差</div><div class="val" id="kpiEndSync">--</div><div class="sub">稳态同步精度</div></div>
+      <div class="kpi"><div class="label">逐缸跟踪 RMSE</div><div class="val" id="kpiRmseAll">--</div><div class="sub">均值RMSE: <span id="kpiRmseMean">--</span></div></div>
+      <div class="kpi"><div class="label">E2E 时延 (P99)</div><div class="val" id="kpiLatency">--</div><div class="sub" id="kpiLatencySub">端到端闭环时延</div></div>
+      <div class="kpi"><div class="label">末端供油压力</div><div class="val" id="kpiSupply">--</div><div class="sub">额定 13.0 MPa</div></div>
+      <div class="kpi"><div class="label">通信报文统计</div><div class="val" id="kpiPackets">--</div><div class="sub" id="kpiPacketsSub">丢包 / 违约: 0</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>四缸位移响应与目标轨迹 (mm) <span class="pill" id="activeSourceBadge">快速仿真</span></h3>
+        <canvas id="chartPos" class="chart" width="720" height="260"></canvas>
+      </div>
+      <div class="card">
+        <h3>四液压缸承载平台姿态示意 <span class="pill ok" id="pressStatus">就绪</span></h3>
+        <div class="press-wrap">
+          <svg id="pressSvg" viewBox="0 0 360 230" width="100%" height="230">
+            <rect x="18" y="196" width="324" height="16" rx="4" fill="#355164"/>
+            <g id="cylBodies">
+              <rect x="44" y="118" width="28" height="78" rx="3" fill="#dce8ee" stroke="#53768a" stroke-width="2"/>
+              <rect x="124" y="118" width="28" height="78" rx="3" fill="#dce8ee" stroke="#53768a" stroke-width="2"/>
+              <rect x="204" y="118" width="28" height="78" rx="3" fill="#dce8ee" stroke="#53768a" stroke-width="2"/>
+              <rect x="284" y="118" width="28" height="78" rx="3" fill="#dce8ee" stroke="#53768a" stroke-width="2"/>
+            </g>
+            <g id="cylRods">
+              <rect id="rod1" x="53" y="75" width="10" height="60" fill="#0c7a85"/>
+              <rect id="rod2" x="133" y="75" width="10" height="60" fill="#e08b2c"/>
+              <rect id="rod3" x="213" y="75" width="10" height="60" fill="#2368c9"/>
+              <rect id="rod4" x="293" y="75" width="10" height="60" fill="#7c56b8"/>
+            </g>
+            <polygon id="beam" points="28,60 332,60 332,76 28,76" fill="#17384f" rx="4"/>
+            <text x="58" y="224" text-anchor="middle" font-size="11" fill="#173042" font-weight="bold">H1</text>
+            <text x="138" y="224" text-anchor="middle" font-size="11" fill="#173042" font-weight="bold">H2</text>
+            <text x="218" y="224" text-anchor="middle" font-size="11" fill="#173042" font-weight="bold">H3</text>
+            <text x="298" y="224" text-anchor="middle" font-size="11" fill="#173042" font-weight="bold">H4</text>
+            <text id="pressReadout" x="180" y="24" text-anchor="middle" font-size="12" fill="#0c7a85" font-weight="bold">末端位移: -- mm | 同步误差: -- mm</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-equal">
+      <div class="card">
+        <h3>四缸最大同步误差 E_sync(t) (mm)</h3>
+        <canvas id="chartSync" class="chart" width="600" height="230"></canvas>
+      </div>
+      <div class="card">
+        <h3>共用泵站供油压力与各缸差压 (MPa)</h3>
+        <canvas id="chartPress" class="chart" width="600" height="230"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- H02: 设备与网络拓扑 -->
+  <section id="h02" class="page">
+    <div class="card">
+      <h3>四液压缸 TSN 分布式控制网络逻辑拓扑 (M01 / M02 / M05)</h3>
+      <svg viewBox="0 0 880 350" width="100%" style="background:#fafdfe;border:1px solid #e1ecf1;border-radius:8px">
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0c7a85"/></marker></defs>
+        <!-- Hyd Nodes -->
+        <rect x="26" y="34" width="165" height="54" rx="8" fill="#e9f5f6" stroke="#0c7a85" stroke-width="1.5"/>
+        <text x="108" y="57" text-anchor="middle" font-weight="bold" font-size="13" fill="#133d4f">hydNode1 (S1/V1)</text>
+        <text x="108" y="75" text-anchor="middle" font-size="11" fill="#4f6d7d">PCP 7 · 10ms 周期采样</text>
+
+        <rect x="26" y="106" width="165" height="54" rx="8" fill="#e9f5f6" stroke="#0c7a85" stroke-width="1.5"/>
+        <text x="108" y="129" text-anchor="middle" font-weight="bold" font-size="13" fill="#133d4f">hydNode2 (S2/V2)</text>
+        <text x="108" y="147" text-anchor="middle" font-size="11" fill="#4f6d7d">PCP 7 · 10ms 周期采样</text>
+
+        <rect x="26" y="178" width="165" height="54" rx="8" fill="#e9f5f6" stroke="#0c7a85" stroke-width="1.5"/>
+        <text x="108" y="201" text-anchor="middle" font-weight="bold" font-size="13" fill="#133d4f">hydNode3 (S3/V3)</text>
+        <text x="108" y="219" text-anchor="middle" font-size="11" fill="#4f6d7d">PCP 7 · 10ms 周期采样</text>
+
+        <rect x="26" y="250" width="165" height="54" rx="8" fill="#e9f5f6" stroke="#0c7a85" stroke-width="1.5"/>
+        <text x="108" y="273" text-anchor="middle" font-weight="bold" font-size="13" fill="#133d4f">hydNode4 (S4/V4)</text>
+        <text x="108" y="291" text-anchor="middle" font-size="11" fill="#4f6d7d">PCP 7 · 10ms 周期采样</text>
+
+        <!-- TSN Switch -->
+        <rect x="335" y="118" width="210" height="106" rx="12" fill="#17384f" stroke="#0c7a85" stroke-width="2"/>
+        <text x="440" y="150" text-anchor="middle" font-weight="bold" font-size="15" fill="#fff">核心 TSN 交换机</text>
+        <text x="440" y="172" text-anchor="middle" font-size="11.5" fill="#89dce3">IEEE 802.1Qbv 门控 (300us/700us)</text>
+        <text x="440" y="191" text-anchor="middle" font-size="11.5" fill="#b7d7e6">802.1Qav CBS · 802.1AS gPTP</text>
+        <text x="440" y="210" text-anchor="middle" font-size="10.5" fill="#7fa5ba">100Mbps 全双工确定性转发</text>
+
+        <!-- MasterClock & TrafficGen -->
+        <rect x="355" y="22" width="170" height="52" rx="8" fill="#fff6e6" stroke="#d18b2a" stroke-width="1.5"/>
+        <text x="440" y="45" text-anchor="middle" font-weight="bold" font-size="12.5" fill="#7a4c0b">gPTP 主时钟 (GM)</text>
+        <text x="440" y="63" text-anchor="middle" font-size="10.5" fill="#8c6326">PiClockServo 阻尼 PI 伺服</text>
+
+        <rect x="355" y="274" width="170" height="52" rx="8" fill="#fdeeee" stroke="#c74b4b" stroke-width="1.5"/>
+        <text x="440" y="297" text-anchor="middle" font-weight="bold" font-size="12.5" fill="#8a2323">车间背景大流量源</text>
+        <text x="440" y="315" text-anchor="middle" font-size="10.5" fill="#9c4949">PCP 0 · 最高 120Mbps 拥塞</text>
+
+        <!-- Controllers -->
+        <rect x="688" y="34" width="166" height="54" rx="8" fill="#eef2fb" stroke="#3662b8" stroke-width="1.5"/>
+        <text x="771" y="57" text-anchor="middle" font-weight="bold" font-size="13" fill="#1e3c78">controllerNode1 (C1)</text>
+        <text x="771" y="75" text-anchor="middle" font-size="11" fill="#4d628c">PID/SMC + 交叉同步</text>
+
+        <rect x="688" y="106" width="166" height="54" rx="8" fill="#eef2fb" stroke="#3662b8" stroke-width="1.5"/>
+        <text x="771" y="129" text-anchor="middle" font-weight="bold" font-size="13" fill="#1e3c78">controllerNode2 (C2)</text>
+        <text x="771" y="147" text-anchor="middle" font-size="11" fill="#4d628c">PID/SMC + 交叉同步</text>
+
+        <rect x="688" y="178" width="166" height="54" rx="8" fill="#eef2fb" stroke="#3662b8" stroke-width="1.5"/>
+        <text x="771" y="201" text-anchor="middle" font-weight="bold" font-size="13" fill="#1e3c78">controllerNode3 (C3)</text>
+        <text x="771" y="219" text-anchor="middle" font-size="11" fill="#4d628c">PID/SMC + 交叉同步</text>
+
+        <rect x="688" y="250" width="166" height="54" rx="8" fill="#eef2fb" stroke="#3662b8" stroke-width="1.5"/>
+        <text x="771" y="273" text-anchor="middle" font-weight="bold" font-size="13" fill="#1e3c78">controllerNode4 (C4)</text>
+        <text x="771" y="291" text-anchor="middle" font-size="11" fill="#4d628c">PID/SMC + 交叉同步</text>
+
+        <!-- Links -->
+        <g stroke="#0c7a85" stroke-width="1.8">
+          <line x1="191" y1="61" x2="335" y2="145"/><line x1="191" y1="133" x2="335" y2="162"/>
+          <line x1="191" y1="205" x2="335" y2="180"/><line x1="191" y1="277" x2="335" y2="198"/>
+          <line x1="545" y1="145" x2="688" y2="61"/><line x1="545" y1="162" x2="688" y2="133"/>
+          <line x1="545" y1="180" x2="688" y2="205"/><line x1="545" y1="198" x2="688" y2="277"/>
+        </g>
+        <line x1="440" y1="74" x2="440" y2="118" stroke="#d18b2a" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="440" y1="274" x2="440" y2="224" stroke="#c74b4b" stroke-width="2" stroke-dasharray="4 3"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h3>TSN 关键周期数据流定义 (报告 5.2 节)</h3>
+      <table>
+        <thead><tr><th>流标识 (Stream ID)</th><th>数量</th><th>源 → 目的</th><th>PCP / 队列</th><th>周期 / 截止期</th><th>报文内容</th></tr></thead>
+        <tbody>
+          <tr><td><code>hyd4.position.1~4</code></td><td>4 条</td><td>hydNode1~4 → controllerNode1~4</td><td>PCP 7 (高优门控)</td><td>10 ms / ≤ 500 μs</td><td>位移、速度、腔压、时间戳、序号、质量码</td></tr>
+          <tr><td><code>hyd4.sync.1~4</code></td><td>12 条</td><td>controllerNode i → 其余 3 个伙伴</td><td>PCP 7 (高优门控)</td><td>事件触发 / maxAge 30ms</td><td>各缸最新位置与速度协同观测</td></tr>
+          <tr><td><code>hyd4.command.1~4</code></td><td>4 条</td><td>controllerNode1~4 → hydNode1~4</td><td>PCP 7 (高优门控)</td><td>10 ms / ≤ 500 μs</td><td>归一化阀控指令、目标轨迹、算法标识、截止期</td></tr>
+          <tr><td><code>bg_traffic</code></td><td>1 条</td><td>trafficGen → controllerNode1</td><td>PCP 0 (背景队列)</td><td>0.05~0.1 ms 突发</td><td>750B~1400B 车间视觉/诊断非实时大流量</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- H03: 液压模型与参数 -->
+  <section id="h03" class="page">
+    <div class="card">
+      <h3>四液压缸动力学模型设定 (报告第 3 章)</h3>
+      <div class="math-box">降阶模式 (reduced)： m·v̇ = A·Δp − B·v − F_L − F_c，  Δṗ = (β_e / V)·(Q − A·v − C_l·Δp)</div>
+      <div class="math-box">双腔高保真模式 (dual_chamber + 3DOF)： m·v̇ = A_A·p_A − A_B·p_B − B·v − F_ext − F_3DOF(z, θ_pitch, φ_roll)</div>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field"><label>物理模型保真度</label><select id="p_model_mode"><option value="reduced">reduced（V0.1 单差压降阶）</option><option value="dual_chamber">dual_chamber（双腔 pA/pB 非对称缸）</option></select></div>
+        <div class="field"><label>三自由度刚性平台耦合</label><select id="p_enable_rigid_3dof"><option value="false">关闭（简化位置耦合）</option><option value="true">开启（升降/俯仰/横滚几何约束）</option></select></div>
+        <div class="field"><label>伺服阀死区 (归一化)</label><input id="p_valve_deadzone" type="number" step="0.005" value="0.0"></div>
+        <div class="field"><label>无杆腔有效面积 A (m²)</label><input id="p_area" type="number" step="0.0005" value="0.003"></div>
+        <div class="field"><label>单缸等效质量 m (kg)</label><input id="p_mass" type="number" step="10" value="170"></div>
+        <div class="field"><label>额定供油压力 Ps (MPa)</label><input id="p_nominal_ps_mpa" type="number" step="0.5" value="13.0"></div>
+        <div class="field"><label>阀芯时间常数 τ (s)</label><input id="p_spool_tau" type="number" step="0.005" value="0.025"></div>
+        <div class="field"><label>平台耦合刚度 (N/m)</label><input id="p_coupling_stiffness" type="number" step="1000" value="16000"></div>
+        <div class="field"><label>目标位移 (mm)</label><input id="p_target_pos_mm" type="number" step="5" value="60"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- H04: 同步控制算法 -->
+  <section id="h04" class="page">
+    <div class="card">
+      <h3>分布式同步控制算法配置 (报告第 4 章)</h3>
+      <div class="math-box">交叉耦合控制律： u_i = sat[ u_ff + K_p(r − y_i) + K_i∫(r − y_i)dt + K_d·d(r − y_i)/dt + K_s(ȳ − y_i) ]</div>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field"><label>同步控制算法</label>
+          <select id="p_control_algorithm">
+            <option value="cross_coupled">均值交叉耦合控制 (Cross-Coupled)</option>
+            <option value="independent_pid">独立位置 PID (Independent PID)</option>
+            <option value="master_slave">主从同步控制 (Master-Slave)</option>
+            <option value="adjacent_coupled">相邻环形交叉耦合 (Adjacent-Coupled)</option>
+            <option value="sliding_mode_sync">滑模交叉耦合控制 (Sliding-Mode Sync)</option>
+          </select>
+        </div>
+        <div class="field"><label>控制周期 (ms)</label><input id="p_control_period_ms" type="number" step="1" value="10"></div>
+        <div class="field"><label>任务计算耗时 (ms)</label><input id="p_compute_time_ms" type="number" step="0.05" value="0.05"></div>
+        <div class="field"><label>比例增益 Kp</label><input id="p_kp" type="number" step="0.5" value="7.0"></div>
+        <div class="field"><label>积分增益 Ki</label><input id="p_ki" type="number" step="0.1" value="0.9"></div>
+        <div class="field"><label>微分增益 Kd</label><input id="p_kd" type="number" step="0.02" value="0.18"></div>
+        <div class="field"><label>同步补偿增益 Ks</label><input id="p_sync_gain" type="number" step="0.1" value="0.65"></div>
+        <div class="field"><label>滑模增益 η (SMC)</label><input id="p_smc_eta" type="number" step="0.05" value="0.30"></div>
+        <div class="field"><label>仿真总时长 (s)</label><input id="p_duration_s" type="number" step="1" value="8.0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- H05: 网络通信与 TSN 调度 -->
+  <section id="h05" class="page">
+    <div class="card">
+      <h3>真实 OMNeT++ 6.5.0 + INET 4.7.0 TSN 协议级仿真控制台</h3>
+      <p style="margin-top:0;color:var(--muted);font-size:12.5px">直接调用后端 <code>opp_run</code> 执行 IEEE 802.1Qbv / 802.1Qav CBS / 802.1AS gPTP 协议级仿真，并自动解析 <code>.sca/.vec</code> 加载至 H01/H07。</p>
+      <div class="form-grid" style="align-items:end">
+        <div class="field"><label>选择 OMNeT++ 实验配置 (14组)</label><select id="omnetConfigSelect"><option value="ExpD_Tsn8021Qbv">ExpD_Tsn8021Qbv (TSN 802.1Qbv)</option></select></div>
+        <div class="field"><label>仿真时长</label><input id="omnetSimtime" value="8s"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn primary" id="btnRunOmnet" onclick="triggerOmnetRun()">⚡ 启动 OMNeT++ 仿真</button>
+          <button class="btn" onclick="loadSelectedOmnetResult()">📊 加载已有结果</button>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:5px">仿真作业日志： <span id="omnetJobBadge" class="pill">空闲</span></div>
+        <div class="log-box" id="omnetLogBox">等待启动 OMNeT++ / INET 仿真作业...（需通过 ./web/start.sh 启动后端服务）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>快速替代网络参数 (V0.1 延迟/抖动/丢包模型)</h3>
+      <div class="form-grid">
+        <div class="field"><label>基础单向通信延迟 (ms)</label><input id="p_network_delay_ms" type="number" step="0.5" value="3.0"></div>
+        <div class="field"><label>均匀随机抖动范围 (±ms)</label><input id="p_jitter_ms" type="number" step="0.1" value="0.5"></div>
+        <div class="field"><label>随机丢包概率 (0~1)</label><input id="p_loss_prob" type="number" step="0.01" value="0.0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- H06: 故障与扰动注入 -->
+  <section id="h06" class="page">
+    <div class="card">
+      <h3>一键故障与扰动预设场景</h3>
+      <div class="preset-row">
+        <button class="btn" onclick="applyPreset('ideal')">组A 理想基线</button>
+        <button class="btn" onclick="applyPreset('v01')">组B V0.1 默认偏载</button>
+        <button class="btn" onclick="applyPreset('delay')">组C 高延时高抖动</button>
+        <button class="btn" onclick="applyPreset('loss')">组D 8%随机丢包</button>
+        <button class="btn" onclick="applyPreset('composite')">组E 阀卡滞+传感偏置复合故障</button>
+        <button class="btn" onclick="applyPreset('dual3dof')">组F 双腔3DOF+滑模同步</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>负载不均衡系数</label><input id="p_load_imbalance" type="number" step="0.05" value="0.20"></div>
+        <div class="field"><label>偏载加倍扰动时刻 (s, &lt;0关闭)</label><input id="p_fault_time_s" type="number" step="0.5" value="4.0"></div>
+        <div class="field"><label>位移传感器高斯噪声 σ (mm)</label><input id="p_sensor_noise_std_mm" type="number" step="0.05" value="0.0"></div>
+        <div class="field"><label>传感器偏置注入时刻 (s, &lt;0关闭)</label><input id="p_sensor_bias_time_s" type="number" step="0.5" value="-1.0"></div>
+        <div class="field"><label>传感器偏置幅度 (mm, 缸2)</label><input id="p_sensor_bias_mm" type="number" step="0.2" value="1.5"></div>
+        <div class="field"><label>伺服阀卡滞时刻 (s, &lt;0关闭)</label><input id="p_valve_stuck_time_s" type="number" step="0.5" value="-1.0"></div>
+        <div class="field"><label>伺服阀卡滞时长 (s, 缸1)</label><input id="p_valve_stuck_duration_s" type="number" step="0.05" value="0.25"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- H07: 实验结果与对照 -->
+  <section id="h07" class="page">
+    <div class="card">
+      <h3>四路伺服阀归一化控制指令 u1~u4</h3>
+      <canvas id="chartValve" class="chart" width="900" height="220"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>OMNeT++ / INET 协议级仿真结果总览 <button class="btn" style="padding:4px 10px;font-size:12px" onclick="refreshOmnetResults()">↻ 刷新</button></h3>
+      <table>
+        <thead><tr><th>实验配置</th><th>最大同步误差(mm)</th><th>末端同步误差(mm)</th><th>逐缸RMSE(mm)</th><th>E2E P99(μs)</th><th>截止期违约</th><th>操作</th></tr></thead>
+        <tbody id="omnetResultsBody"><tr><td colspan="7" style="text-align:center;color:var(--muted)">暂无 OMNeT++ 结果或未连接后端</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>快速仿真历史对比记录 <button class="btn" style="padding:4px 10px;font-size:12px" onclick="exportJSON()">⬇ 导出指标 JSON</button></h3>
+      <table>
+        <thead><tr><th>运行标签</th><th>物理模型</th><th>控制算法</th><th>最大同步误差(mm)</th><th>末端同步误差(mm)</th><th>逐缸RMSE(mm)</th><th>P99时延(ms)</th></tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const PAGE_META = {
+  h01: ["H01 仿真总览与闭环监控", "四液压缸分布式同步控制闭环响应、同步误差与关键性能指标实时观测"],
+  h02: ["H02 设备与网络拓扑", "C1~C4 分布式控制器、S1~S4/V1~V4 执行站、TSN 交换机与 802.1Qbv 数据流"],
+  h03: ["H03 液压模型与参数", "单差压降阶模型与双腔非对称压力 (pA/pB) + 三自由度刚性平台参数配置"],
+  h04: ["H04 同步控制算法", "独立 PID、主从同步、均值交叉耦合、相邻环形耦合与滑模同步控制律"],
+  h05: ["H05 网络通信与 TSN 调度", "启动真实 OMNeT++/INET 协议级仿真或调节快速替代网络延迟/抖动/丢包"],
+  h06: ["H06 故障与扰动注入", "偏载突增、网络丢包、传感器噪声/偏置与伺服阀卡滞场景配置"],
+  h07: ["H07 实验结果与对照分析", "多组 OMNeT++ TSN 与快速仿真实验横向对比、伺服阀曲线与 CSV/JSON 导出"]
+};
+
+let backendOnline = false;
+let currentTrace = [];
+let currentMetrics = null;
+let runHistory = [];
+
+function switchPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.page === id));
+  document.getElementById("pageTitle").textContent = PAGE_META[id][0];
+  document.getElementById("pageDesc").textContent = PAGE_META[id][1];
+  if (id === "h07") drawCharts();
+}
+document.querySelectorAll("#nav button").forEach(b => b.addEventListener("click", () => switchPage(b.dataset.page)));
+
+function collectParams() {
+  return {
+    duration_s: parseFloat(document.getElementById("p_duration_s").value) || 8.0,
+    dt_s: 0.001,
+    control_period_s: (parseFloat(document.getElementById("p_control_period_ms").value) || 10) / 1000.0,
+    network_delay_ms: parseFloat(document.getElementById("p_network_delay_ms").value) || 0.0,
+    jitter_ms: parseFloat(document.getElementById("p_jitter_ms").value) || 0.0,
+    loss_prob: parseFloat(document.getElementById("p_loss_prob").value) || 0.0,
+    compute_time_ms: parseFloat(document.getElementById("p_compute_time_ms").value) || 0.05,
+    control_algorithm: document.getElementById("p_control_algorithm").value,
+    sync_gain: parseFloat(document.getElementById("p_sync_gain").value) || 0.0,
+    kp: parseFloat(document.getElementById("p_kp").value) || 7.0,
+    ki: parseFloat(document.getElementById("p_ki").value) || 0.9,
+    kd: parseFloat(document.getElementById("p_kd").value) || 0.18,
+    smc_eta: parseFloat(document.getElementById("p_smc_eta").value) || 0.30,
+    model_mode: document.getElementById("p_model_mode").value,
+    enable_rigid_3dof: document.getElementById("p_enable_rigid_3dof").value === "true",
+    valve_deadzone: parseFloat(document.getElementById("p_valve_deadzone").value) || 0.0,
+    area: parseFloat(document.getElementById("p_area").value) || 0.003,
+    mass: parseFloat(document.getElementById("p_mass").value) || 170.0,
+    nominal_ps: (parseFloat(document.getElementById("p_nominal_ps_mpa").value) || 13.0) * 1e6,
+    spool_tau: parseFloat(document.getElementById("p_spool_tau").value) || 0.025,
+    coupling_stiffness: parseFloat(document.getElementById("p_coupling_stiffness").value) || 16000.0,
+    target_pos_mm: parseFloat(document.getElementById("p_target_pos_mm").value) || 60.0,
+    load_imbalance: parseFloat(document.getElementById("p_load_imbalance").value) || 0.0,
+    fault_time_s: parseFloat(document.getElementById("p_fault_time_s").value),
+    sensor_noise_std_mm: parseFloat(document.getElementById("p_sensor_noise_std_mm").value) || 0.0,
+    sensor_bias_time_s: parseFloat(document.getElementById("p_sensor_bias_time_s").value),
+    sensor_bias_mm: parseFloat(document.getElementById("p_sensor_bias_mm").value) || 0.0,
+    valve_stuck_time_s: parseFloat(document.getElementById("p_valve_stuck_time_s").value),
+    valve_stuck_duration_s: parseFloat(document.getElementById("p_valve_stuck_duration_s").value) || 0.0,
+    seed: 42
+  };
+}
+
+function applyPreset(name) {
+  const set = (id, v) => document.getElementById(id).value = v;
+  set("p_model_mode", "reduced"); set("p_enable_rigid_3dof", "false"); set("p_valve_deadzone", 0);
+  set("p_control_algorithm", "cross_coupled"); set("p_kp", 7.0); set("p_ki", 0.9); set("p_kd", 0.18); set("p_sync_gain", 0.65);
+  set("p_network_delay_ms", 3.0); set("p_jitter_ms", 0.5); set("p_loss_prob", 0.0);
+  set("p_load_imbalance", 0.20); set("p_fault_time_s", 4.0);
+  set("p_sensor_noise_std_mm", 0.0); set("p_sensor_bias_time_s", -1.0); set("p_valve_stuck_time_s", -1.0);
+  if (name === "ideal") { set("p_network_delay_ms", 0); set("p_jitter_ms", 0); set("p_load_imbalance", 0); set("p_fault_time_s", -1); }
+  else if (name === "delay") { set("p_network_delay_ms", 12); set("p_jitter_ms", 4.0); }
+  else if (name === "loss") { set("p_loss_prob", 0.08); }
+  else if (name === "composite") { set("p_valve_stuck_time_s", 3.0); set("p_valve_stuck_duration_s", 0.25); set("p_sensor_bias_time_s", 5.0); set("p_sensor_bias_mm", 1.5); }
+  else if (name === "dual3dof") { set("p_model_mode", "dual_chamber"); set("p_enable_rigid_3dof", "true"); set("p_valve_deadzone", 0.015); set("p_control_algorithm", "sliding_mode_sync"); set("p_kp", 18.0); set("p_ki", 4.0); set("p_kd", 0.25); set("p_sync_gain", 5.0); set("p_load_imbalance", 0.35); }
+  runFastSim();
+  switchPage("h01");
+}
+
+// 内置纯 JS 仿真引擎（离线直接双击 ui.html 时自动接管）
+function runLocalJsSim(cfg) {
+  let seed = cfg.seed || 42;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  const x = [0,0,0,0], v = [0,0,0,0], dp = [0,0,0,0], spool = [0,0,0,0], u = [0,0,0,0];
+  const sensed = [0,0,0,0], integ = [0,0,0,0], prevE = [0,0,0,0], lastT = [-1e9,-1e9,-1e9,-1e9];
+  const events = [], rows = [], e2e = [];
+  let sent = 0, recv = 0, lost = 0;
+  const dt = cfg.dt_s, pSteps = Math.max(1, Math.round(cfg.control_period_s / dt));
+  const lSteps = Math.max(1, Math.round(0.02 / dt)), nSteps = Math.round(cfg.duration_s / dt);
+  const refFn = t => t <= 0.4 ? 0 : Math.min(cfg.target_pos_mm / 1000, (t - 0.4) * 0.02);
+
+  for (let k = 0; k <= nSteps; k++) {
+    const t = k * dt;
+    for (let idx = events.length - 1; idx >= 0; idx--) {
+      if (events[idx].at <= t + 1e-10) {
+        const ev = events.splice(idx, 1)[0];
+        recv++;
+        if (ev.kind === "fb") { sensed[ev.i] = ev.val; lastT[ev.i] = ev.born; }
+        else {
+          e2e.push((ev.at - ev.born) * 1000);
+          const stuck = ev.i === 0 && cfg.valve_stuck_time_s >= 0 && t >= cfg.valve_stuck_time_s && t < cfg.valve_stuck_time_s + cfg.valve_stuck_duration_s;
+          if (t - ev.born <= 2 * cfg.control_period_s && !stuck) u[ev.i] = ev.val;
+        }
+      }
+    }
+    if (k % pSteps === 0) {
+      for (let i = 0; i < 4; i++) {
+        sent++;
+        if (rand() >= cfg.loss_prob) {
+          let m = x[i];
+          if (i === 1 && cfg.sensor_bias_time_s >= 0 && t >= cfg.sensor_bias_time_s) m += cfg.sensor_bias_mm / 1000;
+          const d = Math.max(0, (cfg.network_delay_ms + (rand() * 2 - 1) * cfg.jitter_ms) / 1000);
+          events.push({ at: t + d, kind: "fb", i, val: m, born: t });
+        } else lost++;
+      }
+      const ref = refFn(t), meanS = (sensed[0]+sensed[1]+sensed[2]+sensed[3]) / 4;
+      for (let i = 0; i < 4; i++) {
+        if (t - lastT[i] > 3 * cfg.control_period_s) continue;
+        const e = ref - sensed[i];
+        integ[i] = Math.max(-0.03, Math.min(0.03, integ[i] + e * cfg.control_period_s));
+        const deriv = (e - prevE[i]) / cfg.control_period_s; prevE[i] = e;
+        let sync = 0;
+        if (cfg.control_algorithm === "master_slave") sync = i === 0 ? 0 : cfg.sync_gain * (sensed[0] - sensed[i]);
+        else if (cfg.control_algorithm === "adjacent_coupled") sync = cfg.sync_gain * (0.5 * (sensed[(i+3)%4] + sensed[(i+1)%4]) - sensed[i]);
+        else if (cfg.control_algorithm === "sliding_mode_sync") {
+          const es = meanS - sensed[i], s = e + 1.5 * es + deriv / 8.0;
+          sync = cfg.sync_gain * es + cfg.smc_eta * Math.max(-1, Math.min(1, s / 0.004));
+        } else if (cfg.control_algorithm !== "independent_pid") sync = cfg.sync_gain * (meanS - sensed[i]);
+        const cmd = Math.max(-1, Math.min(1, 0.22 + cfg.kp * e + cfg.ki * integ[i] + cfg.kd * deriv + sync));
+        sent++;
+        if (rand() >= cfg.loss_prob) {
+          const d = Math.max(0, (cfg.network_delay_ms + cfg.compute_time_ms + (rand() * 2 - 1) * cfg.jitter_ms) / 1000);
+          events.push({ at: t + d, kind: "cmd", i, val: cmd, born: lastT[i] });
+        } else lost++;
+      }
+    }
+    const imb = cfg.load_imbalance * (cfg.fault_time_s >= 0 && t >= cfg.fault_time_s ? 2 : 1);
+    const dem = Math.abs(spool[0])+Math.abs(spool[1])+Math.abs(spool[2])+Math.abs(spool[3]);
+    const ps = Math.max(7e6, cfg.nominal_ps * (1 - 0.035 * dem));
+    const mx = (x[0]+x[1]+x[2]+x[3]) / 4;
+    for (let i = 0; i < 4; i++) {
+      spool[i] = Math.max(-1, Math.min(1, spool[i] + dt * (u[i] - spool[i]) / cfg.spool_tau));
+      const sp = (cfg.valve_deadzone > 0 && Math.abs(spool[i]) < cfg.valve_deadzone) ? 0 : spool[i];
+      const q = 0.00024 * sp * Math.sqrt(Math.max(0, ps - Math.abs(dp[i])) / cfg.nominal_ps) - 2e-12 * dp[i];
+      dp[i] = Math.max(-ps, Math.min(ps, dp[i] + dt * (7e8 / 0.003) * (q - cfg.area * v[i])));
+      const grav = 1600 * (1 + imb * (i - 1.5) / 1.5);
+      const acc = (cfg.area * dp[i] - 4200 * v[i] - grav - cfg.coupling_stiffness * (x[i] - mx)) / cfg.mass;
+      v[i] = Math.max(-0.16, Math.min(0.16, v[i] + dt * acc));
+      x[i] = Math.max(0, Math.min(0.10, x[i] + dt * v[i]));
+      if (x[i] === 0 || x[i] === 0.10) v[i] = 0;
+    }
+    if (k % lSteps === 0) {
+      const syncErr = (Math.max(...x) - Math.min(...x)) * 1000;
+      rows.push({
+        time_s: +t.toFixed(4), reference_mm: +(refFn(t)*1000).toFixed(4),
+        x1_mm: +(x[0]*1000).toFixed(4), x2_mm: +(x[1]*1000).toFixed(4), x3_mm: +(x[2]*1000).toFixed(4), x4_mm: +(x[3]*1000).toFixed(4),
+        sync_error_mm: +syncErr.toFixed(4), supply_pressure_mpa: +(ps/1e6).toFixed(4),
+        pressure1_mpa: +(dp[0]/1e6).toFixed(4), pressure2_mpa: +(dp[1]/1e6).toFixed(4), pressure3_mpa: +(dp[2]/1e6).toFixed(4), pressure4_mpa: +(dp[3]/1e6).toFixed(4),
+        valve1: +u[0].toFixed(4), valve2: +u[1].toFixed(4), valve3: +u[2].toFixed(4), valve4: +u[3].toFixed(4)
+      });
+    }
+  }
+  const rmseMean = Math.sqrt(rows.reduce((s, r) => s + (r.reference_mm - (r.x1_mm+r.x2_mm+r.x3_mm+r.x4_mm)/4)**2, 0) / rows.length);
+  const rmseAll = Math.sqrt(rows.reduce((s, r) => s + [1,2,3,4].reduce((a,i)=>a+(r.reference_mm-r[`x${i}_mm`])**2, 0), 0) / (4*rows.length));
+  e2e.sort((a,b)=>a-b);
+  const p99 = e2e.length ? e2e[Math.floor(0.99*(e2e.length-1))] : 0;
+  return {
+    trace: rows,
+    metrics: {
+      engine: "js_offline", model_mode: cfg.model_mode, control_algorithm: cfg.control_algorithm,
+      max_sync_error_mm: +Math.max(...rows.map(r=>r.sync_error_mm)).toFixed(4),
+      end_sync_error_mm: +rows[rows.length-1].sync_error_mm.toFixed(4),
+      position_rmse_all_mm: +rmseAll.toFixed(4), position_rmse_mean_mm: +rmseMean.toFixed(4),
+      e2e_delay_p99_ms: +p99.toFixed(3), packets_sent: sent, packets_received: recv, packets_lost: lost
+    }
+  };
+}
+
+async function runFastSim() {
+  const params = collectParams();
+  let data;
+  if (backendOnline) {
+    const res = await fetch("/api/python/run", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ params })
+    });
+    data = await res.json();
+  } else {
+    data = runLocalJsSim(params);
+  }
+  currentTrace = data.trace;
+  currentMetrics = data.metrics;
+  document.getElementById("activeSourceBadge").textContent = backendOnline ? "Python 快速引擎" : "浏览器离线引擎";
+  renderMetrics(currentMetrics, currentTrace);
+  drawCharts();
+  runHistory.unshift({ label: `#${runHistory.length+1} (${params.control_algorithm})`, ...currentMetrics });
+  if (runHistory.length > 15) runHistory.pop();
+  renderHistory();
+}
+
+function renderMetrics(m, trace) {
+  document.getElementById("kpiMaxSync").textContent = `${Number(m.max_sync_error_mm).toFixed(3)} mm`;
+  document.getElementById("kpiEndSync").textContent = `${Number(m.end_sync_error_mm).toFixed(3)} mm`;
+  document.getElementById("kpiRmseAll").textContent = `${Number(m.position_rmse_all_mm).toFixed(3)} mm`;
+  document.getElementById("kpiRmseMean").textContent = `${Number(m.position_rmse_mean_mm).toFixed(3)} mm`;
+  if (m.e2e_latency_p99_us !== undefined) {
+    document.getElementById("kpiLatency").textContent = `${Number(m.e2e_latency_p99_us).toFixed(1)} μs`;
+    document.getElementById("kpiLatencySub").textContent = `均值 ${Number(m.e2e_latency_mean_us||0).toFixed(1)} μs (INET)`;
+  } else {
+    document.getElementById("kpiLatency").textContent = `${Number(m.e2e_delay_p99_ms||0).toFixed(2)} ms`;
+    document.getElementById("kpiLatencySub").textContent = "替代网络模型 P99";
+  }
+  const lastPs = m.final_supply_pressure_mpa !== undefined ? m.final_supply_pressure_mpa : (trace.length ? trace[trace.length-1].supply_pressure_mpa : 13.0);
+  document.getElementById("kpiSupply").textContent = `${Number(lastPs).toFixed(2)} MPa`;
+  document.getElementById("kpiPackets").textContent = `${m.packets_sent || 0}`;
+  const dv = m.deadline_violations !== undefined ? `违约: ${m.deadline_violations}` : `丢包: ${m.packets_lost || 0}`;
+  document.getElementById("kpiPacketsSub").textContent = `收: ${m.packets_received || 0} | ${dv}`;
+
+  if (trace.length) {
+    const last = trace[trace.length - 1];
+    const xs = [last.x1_mm, last.x2_mm, last.x3_mm, last.x4_mm];
+    const ys = xs.map(v => 118 - Math.min(80, (v / 100) * 80));
+    ys.forEach((y, i) => {
+      const rod = document.getElementById(`rod${i+1}`);
+      rod.setAttribute("y", y.toFixed(1));
+      rod.setAttribute("height", (135 - y).toFixed(1));
+    });
+    const yL = (ys[0] + ys[1]) / 2, yR = (ys[2] + ys[3]) / 2;
+    document.getElementById("beam").setAttribute("points", `28,${(yL-14).toFixed(1)} 332,${(yR-14).toFixed(1)} 332,${yR.toFixed(1)} 28,${yL.toFixed(1)}`);
+    document.getElementById("pressReadout").textContent = `末端均位: ${((xs[0]+xs[1]+xs[2]+xs[3])/4).toFixed(2)} mm | 同步误差: ${Number(m.end_sync_error_mm).toFixed(3)} mm`;
+    document.getElementById("pressStatus").textContent = m.max_sync_error_mm < 2.0 ? "同步优良" : "存在偏移";
+  }
+}
+
+function drawLineChart(canvasId, seriesList, yLabel) {
+  const c = document.getElementById(canvasId);
+  if (!c || !currentTrace.length) return;
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height, pad = { l: 48, r: 16, t: 24, b: 28 };
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#fafdfe"; ctx.fillRect(0, 0, W, H);
+
+  let minY = Infinity, maxY = -Infinity;
+  const tMax = currentTrace[currentTrace.length - 1].time_s || 8.0;
+  seriesList.forEach(s => currentTrace.forEach(r => {
+    const v = r[s.key];
+    if (v !== undefined && !isNaN(v)) { minY = Math.min(minY, v); maxY = Math.max(maxY, v); }
+  }));
+  if (!isFinite(minY)) return;
+  if (Math.abs(maxY - minY) < 1e-6) { maxY += 1; minY -= 1; }
+  const span = maxY - minY; minY -= span * 0.08; maxY += span * 0.1;
+
+  const px = t => pad.l + (t / tMax) * (W - pad.l - pad.r);
+  const py = v => H - pad.b - ((v - minY) / (maxY - minY)) * (H - pad.t - pad.b);
+
+  ctx.strokeStyle = "#e3edf2"; ctx.lineWidth = 1;
+  ctx.fillStyle = "#6c8494"; ctx.font = "11px sans-serif";
+  for (let i = 0; i <= 4; i++) {
+    const val = minY + (i / 4) * (maxY - minY), y = py(val);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(val.toFixed(2), 4, y + 4);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const t = (i / 4) * tMax, x = px(t);
+    ctx.fillText(t.toFixed(1) + "s", x - 10, H - 8);
+  }
+
+  seriesList.forEach((s, idx) => {
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 1.8;
+    if (s.dash) ctx.setLineDash(s.dash); else ctx.setLineDash([]);
+    ctx.beginPath();
+    let started = false;
+    currentTrace.forEach(r => {
+      const v = r[s.key];
+      if (v === undefined || isNaN(v)) return;
+      const x = px(r.time_s), y = py(v);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // legend
+    const lx = pad.l + idx * 82;
+    ctx.fillStyle = s.color; ctx.fillRect(lx, 7, 12, 4);
+    ctx.fillStyle = "#334f61"; ctx.fillText(s.label, lx + 16, 13);
+  });
+}
+
+function drawCharts() {
+  drawLineChart("chartPos", [
+    { key: "reference_mm", label: "目标", color: "#1d3557", dash: [5, 3], width: 1.5 },
+    { key: "x1_mm", label: "缸1", color: "#0c7a85" },
+    { key: "x2_mm", label: "缸2", color: "#e08b2c" },
+    { key: "x3_mm", label: "缸3", color: "#2368c9" },
+    { key: "x4_mm", label: "缸4", color: "#7c56b8" }
+  ], "mm");
+  drawLineChart("chartSync", [
+    { key: "sync_error_mm", label: "最大同步误差(mm)", color: "#c73838", width: 2 }
+  ], "mm");
+  drawLineChart("chartPress", [
+    { key: "supply_pressure_mpa", label: "供油Ps", color: "#17384f", width: 2 },
+    { key: "pressure1_mpa", label: "Δp1", color: "#0c7a85" },
+    { key: "pressure4_mpa", label: "Δp4", color: "#e08b2c" }
+  ], "MPa");
+  drawLineChart("chartValve", [
+    { key: "valve1", label: "阀u1", color: "#0c7a85" },
+    { key: "valve2", label: "阀u2", color: "#e08b2c" },
+    { key: "valve3", label: "阀u3", color: "#2368c9" },
+    { key: "valve4", label: "阀u4", color: "#7c56b8" }
+  ], "u");
+}
+
+function renderHistory() {
+  const tb = document.getElementById("historyBody");
+  tb.innerHTML = runHistory.map(r => `<tr>
+    <td>${r.label}</td><td>${r.model_mode}</td><td>${r.control_algorithm}</td>
+    <td><b>${r.max_sync_error_mm}</b></td><td>${r.end_sync_error_mm}</td>
+    <td>${r.position_rmse_all_mm}</td><td>${r.e2e_delay_p99_ms}</td>
+  </tr>`).join("");
+}
+
+function exportCSV() {
+  if (!currentTrace.length) return;
+  const keys = Object.keys(currentTrace[0]);
+  const lines = [keys.join(","), ...currentTrace.map(r => keys.map(k => r[k]).join(","))];
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tsn_hyd4_trace.csv"; a.click();
+}
+
+function exportJSON() {
+  if (!currentMetrics) return;
+  const blob = new Blob([JSON.stringify({ metrics: currentMetrics, history: runHistory }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tsn_hyd4_metrics.json"; a.click();
+}
+
+async function initBackend() {
+  try {
+    const r = await fetch("/api/health");
+    if (!r.ok) throw new Error();
+    const h = await r.json();
+    backendOnline = true;
+    document.getElementById("backendDot").classList.add("online");
+    document.getElementById("backendStatus").textContent = h.omnetpp_lib_ready ? `后端在线 · OMNeT++ 就绪 (${h.omnetpp_configs}组)` : "后端在线 · Python 就绪";
+    await loadOmnetConfigs();
+    await refreshOmnetResults();
+  } catch {
+    backendOnline = false;
+    document.getElementById("backendStatus").textContent = "离线独立模式 (纯浏览器 JS 引擎)";
+  }
+  runFastSim();
+}
+
+async function loadOmnetConfigs() {
+  const r = await fetch("/api/omnetpp/configs");
+  const d = await r.json();
+  const sel = document.getElementById("omnetConfigSelect");
+  sel.innerHTML = d.configs.map(c => `<option value="${c.name}">${c.name} ${c.has_result ? "✓" : ""} — ${c.description}</option>`).join("");
+}
+
+async function refreshOmnetResults() {
+  if (!backendOnline) return;
+  const r = await fetch("/api/omnetpp/results");
+  const d = await r.json();
+  const tb = document.getElementById("omnetResultsBody");
+  if (!d.results.length) {
+    tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted)">尚未运行 OMNeT++ 仿真，请在 H05 页面启动</td></tr>`;
+    return;
+  }
+  tb.innerHTML = d.results.map(x => `<tr>
+    <td><b>${x.config}</b></td>
+    <td>${x.max_sync_error_mm}</td>
+    <td>${x.end_sync_error_mm}</td>
+    <td>${x.position_rmse_all_mm}</td>
+    <td>${x.e2e_latency_p99_us}</td>
+    <td>${x.deadline_violations}</td>
+    <td><button class="btn" style="padding:3px 9px;font-size:11.5px" onclick="loadOmnetConfigIntoView('${x.config}')">查看波形</button></td>
+  </tr>`).join("");
+}
+
+async function loadOmnetConfigIntoView(cfgName) {
+  const r = await fetch(`/api/omnetpp/results/${cfgName}`);
+  if (!r.ok) { alert("未找到该配置的仿真结果，请先运行！"); return; }
+  const d = await r.json();
+  const ts = d.timeseries || {};
+  const ref = ts.reference_mm || ts.sync_error_mm || [];
+  const lookup = (arr, t) => {
+    if (!arr || !arr.length) return 0;
+    let best = arr[0][1];
+    for (let i = 0; i < arr.length; i++) { if (arr[i][0] <= t + 1e-4) best = arr[i][1]; else break; }
+    return best;
+  };
+  currentTrace = ref.map(([t]) => ({
+    time_s: t,
+    reference_mm: lookup(ts.reference_mm, t),
+    x1_mm: lookup(ts.x1_mm, t), x2_mm: lookup(ts.x2_mm, t), x3_mm: lookup(ts.x3_mm, t), x4_mm: lookup(ts.x4_mm, t),
+    sync_error_mm: lookup(ts.sync_error_mm, t),
+    supply_pressure_mpa: lookup(ts.supply_pressure_mpa, t),
+    pressure1_mpa: lookup(ts.pressure1_mpa, t), pressure4_mpa: lookup(ts.pressure4_mpa, t),
+    valve1: lookup(ts.valve1, t), valve2: lookup(ts.valve2, t), valve3: lookup(ts.valve3, t), valve4: lookup(ts.valve4, t)
+  }));
+  currentMetrics = d.metrics;
+  document.getElementById("activeSourceBadge").textContent = `OMNeT++/INET · ${cfgName}`;
+  renderMetrics(currentMetrics, currentTrace);
+  drawCharts();
+  switchPage("h01");
+}
+
+function loadSelectedOmnetResult() {
+  const cfg = document.getElementById("omnetConfigSelect").value;
+  loadOmnetConfigIntoView(cfg);
+}
+
+async function triggerOmnetRun() {
+  if (!backendOnline) { alert("请先运行 ./web/start.sh 启动后端服务以调用真实 OMNeT++/INET 引擎！"); return; }
+  const cfg = document.getElementById("omnetConfigSelect").value;
+  const simtime = document.getElementById("omnetSimtime").value || "8s";
+  const badge = document.getElementById("omnetJobBadge");
+  const box = document.getElementById("omnetLogBox");
+  badge.textContent = "启动中...";
+  const r = await fetch("/api/omnetpp/run", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ config: cfg, simtime })
+  });
+  if (!r.ok) { box.textContent = "启动失败: " + await r.text(); return; }
+  const { job_id } = await r.json();
+  const poll = setInterval(async () => {
+    const jr = await fetch(`/api/omnetpp/jobs/${job_id}`);
+    const j = await jr.json();
+    badge.textContent = `${j.status} (尝试 #${j.attempt})`;
+    box.textContent = (j.logs || []).join("\n");
+    box.scrollTop = box.scrollHeight;
+    if (j.status === "done" || j.status === "failed") {
+      clearInterval(poll);
+      await loadOmnetConfigs();
+      await refreshOmnetResults();
+      if (j.status === "done") loadOmnetConfigIntoView(cfg);
+    }
+  }, 1000);
+}
+
+initBackend();
+</script>
+</body>
+</html>

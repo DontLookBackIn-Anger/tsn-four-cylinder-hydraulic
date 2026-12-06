@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TSN-HYD4 新人入门、开发流程与二次扩展实战指南</title>
+<style>
+:root{
+  --ink:#162d42; --teal:#0c7a85; --blue:#1d5675; --line:#d3e1e8;
+  --muted:#567081; --bg:#e8eff3; --ok:#127a52; --warn:#b56812; --bad:#bf3434;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.85;font-size:15px}
+.page{max-width:990px;margin:24px auto;background:#fff;box-shadow:0 12px 32px #15344920;padding:54px 68px 72px}
+.cover{border-top:9px solid var(--teal);min-height:640px;display:flex;flex-direction:column;justify-content:space-between;padding-top:72px;padding-bottom:60px}
+.sup{color:var(--teal);font-size:13.5px;letter-spacing:.18em;font-weight:800}
+.cover h1{font-size:34px;line-height:1.45;margin:20px 0 10px}
+.cover h2{font-size:19px;border:0;color:#4a6b7c;font-weight:500;margin:0;padding:0}
+.cover-rule{height:2px;background:linear-gradient(90deg,var(--teal),transparent);margin:38px 0 24px}
+.meta{display:grid;grid-template-columns:130px 1fr;row-gap:10px;margin-top:20px;color:#4d6776;font-size:14.5px}
+.meta strong{color:var(--ink)}
+.toc{break-before:page}
+.toc h2{border:0;padding:0;margin-top:8px}
+.toc ol{columns:2;column-gap:38px;padding-left:24px}
+.toc li{margin:8px 0;break-inside:avoid}
+.toc a{text-decoration:none;color:var(--blue);font-weight:500}
+.toc a:hover{color:var(--teal);text-decoration:underline}
+h2{font-size:23px;color:var(--ink);border-bottom:2px solid var(--teal);padding-bottom:8px;margin:48px 0 18px;break-after:avoid}
+h3{font-size:17.5px;color:#155870;margin:28px 0 12px;break-after:avoid}
+h4{font-size:15px;color:#1b4d63;margin:18px 0 8px}
+p{margin:10px 0 14px;text-align:justify}
+ul,ol{padding-left:24px}
+li{margin:6px 0}
+table{border-collapse:collapse;width:100%;margin:16px 0 24px;font-size:13px}
+th,td{border:1px solid #cbdce2;padding:9px 11px;vertical-align:top}
+th{background:#e6f0f3;text-align:left;color:#184a5e;font-weight:700}
+tbody tr:nth-child(even){background:#f8fbfc}
+tr{break-inside:avoid}
+.tip{background:#eef6f7;border-left:4px solid var(--teal);padding:13px 18px;margin:18px 0;color:#244c5f;border-radius:0 6px 6px 0}
+.warn{background:#fff7ed;border-left:4px solid #cb8b38;padding:13px 18px;margin:18px 0;color:#664212;border-radius:0 6px 6px 0}
+.okbox{background:#eaf7f1;border-left:4px solid var(--ok);padding:13px 18px;margin:18px 0;color:#16543a;border-radius:0 6px 6px 0}
+.figure{border:1px solid #d5e4e9;border-radius:10px;margin:20px 0;padding:18px;background:#fcfefe;break-inside:avoid}
+.figure figcaption{text-align:center;color:#607a8a;font-size:12px;margin-top:10px}
+.code{background:#122636;color:#e3f4fa;border-radius:8px;padding:16px 18px;overflow-x:auto;white-space:pre;font-family:Consolas,"JetBrains Mono",monospace;font-size:12px;line-height:1.58;margin:12px 0}
+code{background:#edf4f7;color:#144d63;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.card{border:1px solid #d4e3e8;border-radius:9px;padding:14px 16px;background:#fafdfe}
+.card h4{margin:0 0 8px;color:var(--teal)}
+.step-box{border:1px solid #c9dce3;border-radius:9px;padding:14px 18px;margin:14px 0;background:#f9fcfd}
+.step-box .stitle{font-weight:800;color:var(--teal);font-size:14.5px;margin-bottom:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:#dff1f3;color:var(--teal);margin-right:6px}
+.page-footer{margin-top:48px;padding-top:14px;border-top:1px solid #cbdbe0;text-align:center;color:#7e94a1;font-size:12px}
+.toolbar{position:fixed;right:22px;bottom:20px;display:flex;gap:8px;z-index:10}
+.toolbar button{background:#116e7d;color:#fff;border:0;border-radius:8px;padding:10px 14px;box-shadow:0 6px 15px #17374d30;font-weight:600;cursor:pointer;font-size:13px}
+.toolbar button:hover{background:#0b5663}
+@media(max-width:760px){.page{margin:0;padding:24px 18px;box-shadow:none}.toc ol{columns:1}.two{grid-template-columns:1fr}}
+@page{size:A4;margin:18mm 16mm}
+@media print{body{background:#fff;font-size:10.5pt}.page{max-width:none;margin:0;padding:0;box-shadow:none}.cover{min-height:242mm;break-after:page}.toc{break-before:page;break-after:page}.toolbar{display:none}.code{font-size:8.5pt;white-space:pre-wrap;print-color-adjust:exact;-webkit-print-color-adjust:exact}th,.badge{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+
+<!-- 封面 -->
+<div class="page cover">
+  <div>
+    <div class="sup">DEVELOPER ONBOARDING &amp; EXTENSION HANDBOOK · V1.0</div>
+    <h1>tsn-four-cylinder-hydraulic<br>新人零基础入门、开发流程与二次扩展实战指南</h1>
+    <h2>从“看懂项目意义”到“在 OMNeT++ IDE 中亲手改代码、加算法、接台架”的保姆级手册</h2>
+    <div class="cover-rule"></div>
+    <p style="font-size:16px;color:#4a6b7a">项目核心意义 · 5大基础概念速通 · 数据流与代码地图 · OMNeT++ 图形化开发流程 · 6大扩展实战模板 · 常见避坑手册</p>
+  </div>
+  <div>
+    <div class="meta">
+      <strong>适用读者</strong><span>刚接手本项目的研发新人、研究生、控制算法工程师、工业网络仿真入门者</span>
+      <strong>编制日期</strong><span>2026年12月6日</span>
+      <strong>目标工程</strong><span><code>/home/atlsa/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic</code></span>
+      <strong>开发工具</strong><span>OMNeT++ 6.5.0 图形化 IDE（Eclipse CDT）+ Qtenv + Python 3 + Web 工作台</span>
+      <strong>前置基础</strong><span>会基本 Linux 命令与 C++/Python 语法即可，无需提前精通 OMNeT++ 或 TSN</span>
+    </div>
+  </div>
+</div>
+
+<main class="page">
+
+<section class="toc" id="toc">
+  <h2>目录</h2>
+  <ol>
+    <li><a href="#s1">这个项目有什么意义？（大白话讲透）</a></li>
+    <li><a href="#s2">零基础速通：必须搞懂的 5 个核心概念</a></li>
+    <li><a href="#s3">代码地图：一个控制周期的数据怎么跑完一圈？</a></li>
+    <li><a href="#s4">保姆级开发流程：用 OMNeT++ 图形化 IDE 打开、编译与调试</a></li>
+    <li><a href="#s5">3 天新人上手学习路线图</a></li>
+    <li><a href="#s6">六大二次开发扩展实战（附完整代码模板）</a></li>
+    <li><a href="#s7">新人最容易踩的 8 个坑与一秒排错法</a></li>
+  </ol>
+</section>
+
+<!-- 一、项目意义 -->
+<section id="s1">
+  <h2>一、这个项目有什么意义？（大白话讲透）</h2>
+  <h3>1.1 用一个生活比喻理解我们的系统</h3>
+  <p>想象四名大力士分别站在四个角，一起把一块重达几十吨的巨型钢板（承载平台）平稳地往上举起 60 毫米。如果其中任何一个人动作慢了 2 毫米，钢板就会倾斜、卡死甚至翻倒——这就是工业界经典的<strong>大型四液压缸同步控制问题</strong>（广泛存在于大型锻压机、盾构机推进、飞机机身装配顶升平台、桥梁同步顶升等国之重器中）。</p>
+  <p>以前，这四个大力士由站在旁边的同一个“总指挥”（集中式 PLC）直接用硬接线指挥；现在工业 4.0 要求把它变成<strong>分布式系统</strong>：每个液压缸配自己的传感器/伺服阀站点（<code>hydNode1~4</code>）和自己的控制器（<code>controllerNode1~4</code>），大家通过工业以太网交换机互相通报位置，齐心协力保持同步。</p>
+  <p><strong>问题来了</strong>：车间网络里不只是这四个液压缸在发消息，还有高清视觉质检相机、监控视频、诊断日志在疯狂占用带宽（高达 120Mbps）。如果用<strong>普通以太网</strong>，液压控制指令会被大视频包堵在交换机队列里（排队 30 毫秒！），四个大力士收不到及时指令，钢板瞬间就歪了（我们实测最大同步误差飙到 <strong>61.09 mm</strong>，彻底失控）。</p>
+  <p>而 <strong>TSN（时间敏感网络，Time-Sensitive Networking）</strong> 相当于在拥堵的高速公路上，用精确到微秒的“红绿灯”（<code>IEEE 802.1Qbv</code>）给液压控制包开辟了一条<strong>绝对准点、永不堵车的 VIP 专用车道</strong>，再配上一套“双车道备份”（<code>IEEE 802.1CB FRER</code>，哪怕一座桥塌了另一条路照样秒到）。实测同步误差立刻从 61.09 mm 降回 <strong>0.54 mm</strong>！</p>
+
+  <h3>1.2 本项目的三大核心意义</h3>
+  <div class="two">
+    <div class="card">
+      <h4>1. 科研与学术价值</h4>
+      <p>传统控制论文往往忽略网络协议细节（只加一个固定延迟），传统网络论文又不管被控对象物理方程。本项目真正实现了<strong>“网络协议级离散事件仿真（OMNeT++/INET）+ 连续液压动力学（RK4 ODE）”的统一时钟闭环</strong>，可直接支撑高水平论文、基金结题与技术报告。</p>
+    </div>
+    <div class="card">
+      <h4>2. 工程落地与降本价值</h4>
+      <p>在采购昂贵的真实 TSN 交换机和搭建高压液压台架之前，先在软件里低成本完成：网络拓扑验证、门控表自动排程（M06）、控制算法选型（PID vs 滑模 SMC）、极端故障演练（断链/宕机/阀卡滞），大幅降低试错成本与安全风险。</p>
+    </div>
+  </div>
+  <div class="okbox"><strong>3. 平滑演进的平台范式价值：</strong>本项目不是一个“一次性写死的 Demo”，而是按 <code>IPlant / IController / ITransport</code> 标准化接口设计的模块化框架——今天跑软件模型，明天改个参数就能通过 UDP 接上 Simulink / FMU 或真实液压试验台（HIL 半实物验证）。</div>
+</section>
+
+<!-- 二、5个核心概念 -->
+<section id="s2">
+  <h2>二、零基础速通：必须搞懂的 5 个核心概念</h2>
+  <table>
+    <thead><tr><th style="width:20%">核心概念</th><th style="width:45%">通俗解释</th><th style="width:35%">在本工程中对应的文件</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>1. OMNeT++ 四件套</strong><br><code>.ned / .msg / .cc / .ini</code></td>
+        <td>
+          • <code>.ned</code>：<strong>电路图纸</strong>，画有哪些模块、怎么连线、有哪些参数。<br>
+          • <code>.msg</code>：<strong>快递单格式</strong>，定义网络数据包里装哪些字段（编译时自动生成 <code>_m.h/_m.cc</code>）。<br>
+          • <code>.cc/.h</code>：<strong>模块大脑</strong>，用 C++ 写“收到消息后该干什么”。<br>
+          • <code>.ini</code>：<strong>实验旋钮</strong>，不改代码就能切换 18 组实验的参数值。
+        </td>
+        <td>
+          <code>src/Modules.ned</code><br>
+          <code>simulations/*.ned</code><br>
+          <code>src/protocols/HydMessages.msg</code><br>
+          <code>src/plant/*.cc</code>, <code>src/control/*.cc</code><br>
+          <code>simulations/omnetpp.ini</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>2. INET 4.7.0 与 TSN</strong></td>
+        <td>INET 是 OMNeT++ 的官方网络协议库，帮我们写好了真实以太网、IP/UDP、<code>TsnDevice</code>、<code>TsnSwitch</code>。我们只配置它的 TSN 特性：<br>
+          • <strong>802.1Qbv (TAS)</strong>：门控红绿灯，固定周期给高优流开门。<br>
+          • <strong>802.1AS (gPTP)</strong>：全网微秒级对表（搭配我们自研的 <code>PiClockServo</code>）。<br>
+          • <strong>802.1CB (FRER)</strong>：双路复制发包、接收端去重，断链零丢包。</td>
+        <td>
+          <code>simulations/omnetpp.ini</code><br>
+          <code>src/protocols/PiClockServo.cc</code><br>
+          <code>simulations/FourCylinderRedundantRingNetwork.ned</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>3. 严格因果隔离</strong><br><code>advanceTo(simTime())</code></td>
+        <td>四液压缸共用同一块平台和油泵，所以在仿真里由 <code>HydraulicPlatformPlant</code> 统一算物理方程。但<strong>控制器绝对不允许直接去读它</strong>！每次采样或阀指令经网络到达时，才由 <code>HydraulicStationApp</code> 推进物理时钟到当前仿真时刻 <code>simTime()</code>，保证物理与网络 100% 因果一致。</td>
+        <td>
+          <code>src/plant/HydraulicPlatformPlant.cc</code><br>
+          <code>src/plant/HydraulicStationApp.cc</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>4. 双引擎架构</strong></td>
+        <td>• <strong>OMNeT++/INET 引擎</strong>：真实协议栈，跑一次 8 秒仿真需几秒到十几秒，适合出权威论文/验收数据。<br>
+          • <strong>Python 快速引擎</strong>：毫秒级出结果，适合调 PID/滑模参数、做参数辨识标定、快速验证想法。</td>
+        <td>
+          引擎 A：<code>src/</code> + <code>simulations/</code><br>
+          引擎 B：<code>python_sim/four_cylinder.py</code>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>5. 结果文件</strong><br><code>.sca / .vec</code></td>
+        <td>OMNeT++ 仿真结束后自动生成：<br>
+          • <code>.sca</code>（Scalar）：标量汇总（如最大同步误差、P99 时延、违约次数）。<br>
+          • <code>.vec</code>（Vector）：随时间变化的完整波形数据（位移、压力、阀指令曲线）。</td>
+        <td>
+          <code>simulations/results/*.sca</code><br>
+          <code>simulations/results/*.vec</code><br>
+          解析器：<code>scripts/parse_omnetpp.py</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 三、代码地图 -->
+<section id="s3">
+  <h2>三、代码地图：一个控制周期的数据怎么跑完一圈？</h2>
+  <p>理解整个工程最快的方法，就是跟踪<strong>一次 10ms 闭环控制周期</strong>里，数据在各个 C++ 类之间是怎么流转的：</p>
+
+  <figure class="figure">
+    <svg viewBox="0 0 880 265" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0c7a85"/></marker></defs>
+      <!-- 1 -->
+      <rect x="14" y="26" width="150" height="74" rx="8" fill="#e8f5f6" stroke="#0c7a85" stroke-width="1.6"/>
+      <text x="89" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#134052">① 周期采样触发</text>
+      <text x="89" y="66" text-anchor="middle" font-size="10.5" fill="#466575">HydraulicStationApp</text>
+      <text x="89" y="83" text-anchor="middle" font-size="10" fill="#5b7988">advanceTo(simTime())</text>
+      <line x1="164" y1="63" x2="206" y2="63" stroke="#0c7a85" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- 2 -->
+      <rect x="208" y="26" width="155" height="74" rx="8" fill="#183b52" stroke="#0c7a85" stroke-width="1.6"/>
+      <text x="285" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">② TSN 交换机转发</text>
+      <text x="285" y="66" text-anchor="middle" font-size="10.5" fill="#89dce3">HydSensorPacket (PCP 7)</text>
+      <text x="285" y="83" text-anchor="middle" font-size="10" fill="#b7d7e6">802.1Qbv 门控 / 802.1CB</text>
+      <line x1="363" y1="63" x2="405" y2="63" stroke="#0c7a85" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- 3 -->
+      <rect x="407" y="26" width="180" height="74" rx="8" fill="#eef2fb" stroke="#315fb5" stroke-width="1.6"/>
+      <text x="497" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#1b3a75">③ 分布式同步控制计算</text>
+      <text x="497" y="66" text-anchor="middle" font-size="10.5" fill="#49618f">HydraulicSyncControllerApp</text>
+      <text x="497" y="83" text-anchor="middle" font-size="10" fill="#49618f">发 HydSyncPacket + 延时 computeTime</text>
+      <line x1="587" y1="63" x2="629" y2="63" stroke="#0c7a85" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- 4 -->
+      <rect x="631" y="26" width="234" height="74" rx="8" fill="#e8f5f6" stroke="#0c7a85" stroke-width="1.6"/>
+      <text x="748" y="48" text-anchor="middle" font-size="12" font-weight="bold" fill="#134052">④ 阀控命令回传与物理更新</text>
+      <text x="748" y="66" text-anchor="middle" font-size="10.5" fill="#466575">HydCommandPacket 经交换机抵达</text>
+      <text x="748" y="83" text-anchor="middle" font-size="10" fill="#5b7988">检查 deadline → setValveCommand(u)</text>
+
+      <!-- Bottom Plant Box -->
+      <rect x="110" y="158" width="660" height="78" rx="10" fill="#f4fafb" stroke="#7fb7be" stroke-width="1.6"/>
+      <text x="440" y="183" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#124a59">共享物理引擎：HydraulicPlatformPlant（实现 IPlant 接口）</text>
+      <text x="440" y="203" text-anchor="middle" font-size="11.5" fill="#3f6575">支持 3 种模式：reduced（降阶） | dual_chamber（双腔 pA/pB + 3DOF） | external_hil（UDP 外部台架/FMU）</text>
+      <text x="440" y="222" text-anchor="middle" font-size="11" fill="#5c7b8a">每 10ms 定时记录全局真实同步误差 syncErrorMm、供油压力、俯仰/横滚角、逐缸与均值 RMSE</text>
+
+      <line x1="89" y1="158" x2="89" y2="104" stroke="#0c7a85" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+      <line x1="748" y1="100" x2="748" y2="155" stroke="#0c7a85" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    </svg>
+    <figcaption>图 3-1 一次 10ms 闭环控制周期的完整代码执行链路</figcaption>
+  </figure>
+
+  <h3>3.1 核心文件职责速查表</h3>
+  <table>
+    <thead><tr><th>目录 / 文件</th><th>一句话说明</th><th>什么时候需要改它？</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/common/Interfaces.h</code></td><td>M01~M09 抽象接口定义</td><td>接入全新类型设备（如电机、机械臂）时</td></tr>
+      <tr><td><code>src/plant/HydraulicPlatformPlant.h/.cc</code></td><td>四缸动力学方程与 RK4 积分</td><td>改物理方程、加新负载扰动、加液压新特性时</td></tr>
+      <tr><td><code>src/plant/ExternalHilBridge.h</code></td><td>UDP 半实物（HIL/FMU）通信客户端</td><td>修改与 Simulink / DAQ 的外部通信协议时</td></tr>
+      <tr><td><code>src/plant/HydraulicStationApp.cc</code></td><td>单缸传感采样、阀执行与故障注入</td><td>加传感器故障、改采样逻辑、改截止期保护策略时</td></tr>
+      <tr><td><code>src/control/HydraulicSyncControllerApp.cc</code></td><td>分布式控制器与 5 种同步算法</td><td><strong>新增控制算法（如 MPC、模糊 PID）时改这里！</strong></td></tr>
+      <tr><td><code>src/protocols/HydMessages.msg</code></td><td>网络数据包字段定义</td><td>需要在报文里多传字段（如油温、腔压）时</td></tr>
+      <tr><td><code>src/protocols/PiClockServo.h/.cc</code></td><td>gPTP 阻尼限幅 PI 时钟伺服</td><td>研究 802.1AS 时钟同步收敛特性时</td></tr>
+      <tr><td><code>src/Modules.ned</code></td><td>所有 C++ 模块的 NED 参数声明</td><td>每当你给 C++ 类加了新 <code>par(...)</code> 参数时</td></tr>
+      <tr><td><code>simulations/FourCylinderTsnNetwork.ned</code></td><td>单核心 TSN 交换机星型网络拓扑</td><td>增减节点、改链路带宽（100M→1G）时</td></tr>
+      <tr><td><code>simulations/FourCylinderRedundantRingNetwork.ned</code></td><td>四交换机多跳双环冗余拓扑（FRER）</td><td>扩展多跳工业环网、测试 802.1CB 时</td></tr>
+      <tr><td><code>simulations/omnetpp.ini</code></td><td>18 组对照实验参数总表</td><td><strong>调参数、加新实验对照组时改这里（无需编译）！</strong></td></tr>
+      <tr><td><code>scripts/m06_scheduler.py</code></td><td>M06 控制任务与 Qbv 门控自动排程器</td><td>修改门控周期、跳数或任务耗时重新排程时</td></tr>
+      <tr><td><code>scripts/calibrate_plant.py</code></td><td>台架实测数据参数辨识标定工具</td><td>拿到真实液压台架 CSV 需要标定仿真模型时</td></tr>
+      <tr><td><code>hil/hil_plant_server.py</code></td><td>外部 HIL/FMU UDP 联合仿真服务端</td><td>对接真实台架或 FMU 模型时</td></tr>
+      <tr><td><code>web/backend/app.py</code> &amp; <code>web/frontend/index.html</code></td><td>FastAPI 后端 + H01~H07 七页面工作台</td><td>在网页上加新按钮、新图表、新指标时</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 四、OMNeT++ 图形化 IDE 开发流程 -->
+<section id="s4">
+  <h2>四、保姆级开发流程：用 OMNeT++ 图形化 IDE 打开、编译与调试</h2>
+  <p>我们已经为你把本工程配置成了标准的 OMNeT++ 6.5.0 Eclipse 工程（包含 <code>.project</code>、<code>.cproject</code>、<code>.oppbuildspec</code>、<code>.nedfolders</code>、<code>.settings/</code>），并且<strong>已经提前导入到了默认工作区 <code>/home/atlsa/omnetpp-6.5.0/samples</code></strong>，同时预编译好了 <code>debug</code> 和 <code>release</code> 双版本动态库。</p>
+
+  <div class="step-box">
+    <div class="stitle">第 1 步：打开终端，加载环境并启动 OMNeT++ 图形化 IDE</div>
+    <pre class="code">cd ~/omnetpp-6.5.0
+source setenv
+omnetpp</pre>
+    <p style="margin:6px 0 0">弹出 Workspace 选择窗口时，确认路径为 <code>/home/atlsa/omnetpp-6.5.0/samples</code>，直接点击 <strong>Launch</strong>。</p>
+  </div>
+
+  <div class="step-box">
+    <div class="stitle">第 2 步：在左侧 Project Explorer 找到工程</div>
+    <p style="margin:4px 0">进入主界面后，在左侧 <strong>Project Explorer</strong> 列表中即可直接看到 <strong><code>tsn-four-cylinder-hydraulic</code></strong>（旁边还能看到参考工程 <code>tsn-distributed-control</code> 和协议库 <code>inet</code>）。</p>
+    <p class="small" style="margin:4px 0 0">（提示：如果换了其他工作区看不到它，点击顶部菜单 <code>File → Import → General → Existing Projects into Workspace</code>，选中 <code>/home/atlsa/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic</code> 点击 Finish 即可。）</p>
+  </div>
+
+  <div class="step-box">
+    <div class="stitle">第 3 步：修改代码并一键编译</div>
+    <ul>
+      <li>双击打开 <code>src/control/HydraulicSyncControllerApp.cc</code> 等任意源码进行修改；</li>
+      <li>右键项目名 <code>tsn-four-cylinder-hydraulic</code> → 选择 <strong>Build Project</strong>（或按快捷键 <code>Ctrl+B</code>）；</li>
+      <li>在底部 <strong>Console</strong> 面板看到 <code>Creating shared library: .../libtsn-four-cylinder-hydraulic_dbg.so</code> 即编译成功。</li>
+      <li><strong>Debug vs Release 切换</strong>：右键项目 → <code>Build Configurations → Set Active → release</code>（跑 8 秒大流量拥塞实验时，<code>release</code> 比 <code>debug</code> 快 5~8 倍；打断点调试时选 <code>debug</code>）。</li>
+    </ul>
+  </div>
+
+  <div class="step-box">
+    <div class="stitle">第 4 步：启动 Qtenv 图形化仿真界面（亲眼看数据包流动！）</div>
+    <ul>
+      <li><strong>IDE 内启动</strong>：展开 <code>simulations/</code>，右键 <code>omnetpp.ini</code> → <strong>Run As</strong> → <strong>OMNeT++ Simulation</strong>；</li>
+      <li><strong>或终端一键启动</strong>：
+        <pre class="code">cd ~/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic/simulations
+./run -c ExpD_Tsn8021Qbv</pre>
+      </li>
+      <li>在 Qtenv 弹出框中选择任意一组实验配置（推荐新人先选 <code>ExpA_IdealBaseline</code> 或 <code>ExpJ_MultiHopFrer8021CB_LinkBreak</code>）；</li>
+      <li>点击工具栏上的 <strong>Run</strong>（正常动画，可看绿色/蓝色报文在交换机间穿梭）、<strong>Fast</strong>（快速动画）或 <strong>Express</strong>（极速跑完 8 秒）；</li>
+      <li>在画布上<strong>双击 <code>hydraulicPlant</code> 或 <code>controllerNode1</code></strong>，左侧对象检查器能实时看到 <code>cyl[0..3].x</code> 位移、腔压和同步误差的变化！</li>
+    </ul>
+  </div>
+
+  <div class="step-box">
+    <div class="stitle">第 5 步：查看波形与对比数据（两种方式任选）</div>
+    <ul>
+      <li><strong>方式 A（Web 工作台，最直观）</strong>：运行 <code>./web/start.sh</code>，浏览器打开 <code>http://127.0.0.1:8088</code>，进入 <strong>H07 实验结果与对照</strong>，点击任意实验的“查看波形”即可在 H01 查看四缸位移曲线、平台姿态动画、压力与阀指令！</li>
+      <li><strong>方式 B（OMNeT++ IDE 原生分析工具）</strong>：在 IDE 左侧双击 <code>simulations/results/ExpD_Tsn8021Qbv-#0.vec</code>，IDE 会自动创建 <code>.anf</code> 分析文件，可绘制任意信号的原生高精度曲线。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 五、3天上手路线 -->
+<section id="s5">
+  <h2>五、3 天新人上手学习路线图</h2>
+  <table>
+    <thead><tr><th style="width:14%">阶段</th><th style="width:43%">建议动手的任务</th><th style="width:43%">预期收获</th></tr></thead>
+    <tbody>
+      <tr><td><strong>第 1 天</strong><br>跑通与体验</td><td>1. 启动 <code>./web/start.sh</code> 浏览 H01~H07；<br>2. 在终端 <code>source setenv &amp;&amp; omnetpp</code> 打开 IDE；<br>3. 用 Qtenv 跑一遍 <code>ExpC_NormalEthCongested</code> 与 <code>ExpD_Tsn8021Qbv</code>。</td><td>直观建立“普通以太网拥塞失步 vs TSN 802.1Qbv 门控稳如泰山”的感性认识，熟悉 IDE 按钮操作。</td></tr>
+      <tr><td><strong>第 2 天</strong><br>调参与读源码</td><td>1. 通读 <code>simulations/omnetpp.ini</code>；<br>2. 试着把 <code>ExpH_AlgoCrossCoupled</code> 的 <code>syncGain</code> 改成 <code>1.0</code> 和 <code>10.0</code>，重新运行看误差变化；<br>3. 通读 <code>HydraulicSyncControllerApp.cc</code> 和 <code>HydraulicPlatformPlant.cc</code>。</td><td>搞懂参数如何从 <code>.ini</code> 传进 C++，搞懂“事件触发 → 推进物理 → 计算控制 → 网络发包”的闭环逻辑。</td></tr>
+      <tr><td><strong>第 3 天</strong><br>首次二次开发</td><td>对照下文第六章的模板，动手实现一个属于自己的新控制算法（例如带死区的非线性 PID）或新故障场景，编译并在 Web 工作台上对比效果。</td><td>完全具备独立扩展本工程的科研与工程开发能力！</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 六、六大二次开发扩展实战 -->
+<section id="s6">
+  <h2>六、六大二次开发扩展实战（附完整代码模板）</h2>
+
+  <h3>扩展 1：如何新增一种同步控制算法（例如：主从滑模 / 模糊 PID / 分布式 MPC）？</h3>
+  <p>只需改 <strong>3 处</strong>（无需碰任何网络通信代码！）：</p>
+  <ol>
+    <li><strong>在 <code>src/Modules.ned</code> 中声明新算法参数</strong>（如果新算法需要额外参数，如 <code>myAlpha</code>）：
+      <pre class="code">simple HydraulicSyncControllerApp like IApp {
+    parameters:
+        ...
+        string controlAlgorithm = default("cross_coupled"); // 新增 "my_new_algo"
+        double myAlpha = default(1.5);                      // 新增自定义参数
+}</pre>
+    </li>
+    <li><strong>在 <code>src/control/HydraulicSyncControllerApp.cc</code> 中读取参数并增加分支</strong>：
+      <pre class="code">// 1) 成员变量声明：double myAlpha = 1.5;
+// 2) initialize() 中读取：myAlpha = par("myAlpha");
+// 3) socketDataArrived() 的算法分支中新增 else if：
+} else if (controlAlgorithm == "my_new_algo") {
+    // 使用已通过网络到达且未超龄的伙伴位置 sensedPosMm[0..3]
+    double sumMm = 0.0; int cnt = 0;
+    for (int j = 0; j &lt; NUM_CYLINDERS; ++j) {
+        if (lastRxTime[j] &gt;= SIMTIME_ZERO &amp;&amp; (simTime() - lastRxTime[j]) &lt;= maxDataAge) {
+            sumMm += sensedPosMm[j]; cnt++;
+        }
+    }
+    double meanMm = (cnt &gt; 0) ? (sumMm / cnt) : myPosMm;
+    double eSync = (meanMm - myPosMm) * 1e-3;
+    // 示例：非线性幂次同步补偿
+    syncTerm = syncGain * eSync + myAlpha * std::copysign(std::sqrt(std::fabs(eSync)), eSync);
+}</pre>
+    </li>
+    <li><strong>在 <code>simulations/omnetpp.ini</code> 末尾新增对照组配置，编译并运行</strong>：
+      <pre class="code">[Config ExpH_AlgoMyNew]
+description = "自定义新算法验证"
+extends = ExpH_AlgoIndependentPid
+*.controllerNode*.app[0].controlAlgorithm = "my_new_algo"
+*.controllerNode*.app[0].syncGain = 6.0
+*.controllerNode*.app[0].myAlpha = 1.5</pre>
+    </li>
+  </ol>
+
+  <h3>扩展 2：如何新增一种物理/设备故障注入（例如：油温升高导致弹性模量下降、或传感器断线）？</h3>
+  <ul>
+    <li><strong>液压本体类故障</strong>（如泄漏突然增大、供油泵失压、弹性模量退化）：在 <code>src/plant/HydraulicPlatformPlant.cc</code> 的 <code>stepReducedRk4</code> / <code>stepDualChamberRk4</code> 中，根据 <code>timeS &gt;= faultTime</code> 动态修改 <code>leak</code>、<code>nominalPs</code> 或 <code>beta</code> 即可。</li>
+    <li><strong>传感/执行器类故障</strong>（如 3 号缸传感器 4.0s 断线冻结）：在 <code>src/plant/HydraulicStationApp.cc</code> 的 <code>handleMessageWhenUp()</code> 采样分支中判断时间窗口，跳过 <code>socket.sendTo(...)</code> 或保持上一次 <code>lastPosMm</code> 即可。</li>
+    <li><strong>网络节点/交换机级故障</strong>（如交换机重启、控制器宕机）：无需改 C++！直接新建一个 XML 剧本（参考 <code>simulations/fault_ring_break.xml</code>），在 <code>omnetpp.ini</code> 中配置 <code>*.scenarioManager.script = xmldoc("my_fault.xml")</code> 即可。</li>
+  </ul>
+
+  <h3>扩展 3：如何把“四缸系统”扩展为“六缸 / 八缸（N 缸）”同步系统？</h3>
+  <p>按以下 4 步清单修改，15 分钟即可完成：</p>
+  <ol>
+    <li>将 <code>HydraulicPlatformPlant.h</code> 和 <code>HydraulicSyncControllerApp.cc</code> 中的 <code>static constexpr int NUM_CYLINDERS = 4;</code> 改为 <code>6</code>（或 <code>8</code>），并补充 3DOF 平台各缸坐标 <code>sx[] / sy[]</code>；</li>
+    <li>在 <code>FourCylinderTsnNetwork.ned</code> 中增加 <code>hydNode5..6</code>、<code>controllerNode5..6</code> 并连线到 <code>tsnSwitch.ethg++</code>；</li>
+    <li>在 <code>simulations/omnetpp.ini</code> 中补充 5~6 号节点的 <code>cylinderIndex</code>、<code>myControllerNode</code> 与 <code>peerControllerNodes</code>；</li>
+    <li>重新运行 <code>python3 scripts/m06_scheduler.py</code>（修改 <code>num_cylinders=6</code>）自动重算错峰相位与门控表。</li>
+  </ol>
+
+  <h3>扩展 4：如何修改多跳 TSN 拓扑与自动重排 802.1Qbv 门控表（M06）？</h3>
+  <p>当你的网络变成 3 跳/4 跳，或者控制器计算耗时变长（例如引入 MPC 导致 <code>computeTime = 150us</code>）时，不需要手工猜门控时间，直接用 M06 求解器自动重算：</p>
+  <pre class="code">python3 scripts/m06_scheduler.py --hops 3 --compute-us 150 --deadline-us 600 --gcl-cycle-us 1000</pre>
+  <p>脚本会自动检验可调度性（<code>feasible: true/false</code>），并重新覆写 <code>simulations/m06_auto_schedule.ini</code>，随后直接运行 <code>ExpK_M06AutoScheduledTsn</code> 即可验证！</p>
+
+  <h3>扩展 5：如何接入自己的真实液压台架数据（标定）或 Simulink / FMU（半实物 HIL）？</h3>
+  <div class="two">
+    <div class="card">
+      <h4>A. 用真实台架 CSV 做参数标定</h4>
+      <p>将台架采集的四缸位移整理为含表头 <code>time_s,x1_mm,x2_mm,x3_mm,x4_mm</code> 的 CSV 文件，执行：</p>
+      <pre class="code" style="font-size:11px">python3 scripts/calibrate_plant.py \
+  --measured /path/to/my_bench.csv</pre>
+      <p>工具会自动拟合参数并生成 <code>simulations/calibrated_plant.ini</code>，在 <code>omnetpp.ini</code> 里 <code>include calibrated_plant.ini</code> 即可让仿真完全贴合你的真实设备。</p>
+    </div>
+    <div class="card">
+      <h4>B. 对接 Simulink / FMU / 真实 DAQ</h4>
+      <p>本工程 C++ 端已通过 <code>ExternalHilBridge.h</code> 实现轻量级 UDP 协议（默认 <code>127.0.0.1:19500</code>）：</p>
+      <pre class="code" style="font-size:11px">发: STEP &lt;t&gt; &lt;dt&gt; &lt;u0&gt; &lt;u1&gt; &lt;u2&gt; &lt;u3&gt; &lt;imb&gt;
+收: STATE &lt;ps&gt; &lt;x0..3&gt; &lt;v0..3&gt; &lt;dp0..3&gt;</pre>
+      <p>只需在 <code>hil/hil_plant_server.py</code> 中把积分函数替换为 <code>fmpy</code> 调用你的 <code>.fmu</code>，或在 Simulink 中用 UDP Receive/Send 模块按同格式收发，即可零改动接入 OMNeT++ TSN 网络！</p>
+    </div>
+  </div>
+
+  <h3>扩展 6：如何在七页面 Web 工作台（H01~H07）中新增一个监控指标或图表？</h3>
+  <p>全链路只有 3 个衔接点：</p>
+  <ol>
+    <li><strong>C++ 埋点</strong>：在 <code>HydraulicPlatformPlant.cc</code> 中 <code>emit(mySignal, val)</code>（生成波形）或 <code>recordScalar("myMetric", val)</code>（生成标量），并在 <code>Modules.ned</code> 注册 <code>@signal</code> / <code>@statistic</code>；</li>
+    <li><strong>Python 解析</strong>：在 <code>scripts/parse_omnetpp.py</code> 的 <code>parse_sca()</code> 或 <code>parse_vec_timeseries()</code> 中把该字段名加入返回字典；</li>
+    <li><strong>前端展示</strong>：在 <code>web/frontend/index.html</code> 的 <code>renderMetrics()</code> 或 <code>drawCharts()</code> 中绑定到对应的卡片或 Canvas 曲线即可。</li>
+  </ol>
+</section>
+
+<!-- 七、新人避坑指南 -->
+<section id="s7">
+  <h2>七、新人最容易踩的 8 个坑与一秒排错法</h2>
+  <table>
+    <thead><tr><th style="width:28%">报错现象 / 踩坑场景</th><th style="width:32%">背后原因</th><th style="width:40%">一秒解决方法</th></tr></thead>
+    <tbody>
+      <tr><td>终端输入 <code>omnetpp</code> 或 <code>opp_run</code> 提示 <code>command not found</code></td><td>新开终端没有加载 OMNeT++ 环境变量。</td><td>执行 <code>source ~/omnetpp-6.5.0/setenv</code>（可写入 <code>~/.bashrc</code> 永久生效）。</td></tr>
+      <tr><td>报错 <code>Class "xxx" not found</code></td><td>1) 忘了在 C++ 末尾写 <code>Define_Module(xxx);</code>；或 2) <code>src/package.ned</code> 缺少 <code>@namespace(tsn_hyd4);</code>。</td><td>检查 <code>Define_Module</code> 与 <code>@namespace</code> 是否一致，然后重新 <code>Ctrl+B</code> 编译。</td></tr>
+      <tr><td>修改了 <code>HydMessages.msg</code> 但 C++ 提示找不到新字段</td><td><code>.msg</code> 还没重新通过 <code>opp_msgtool</code> 生成 <code>_m.h</code>。</td><td>在项目根目录重新执行 <code>make MODE=release</code>（或 IDE 中 <code>Clean → Build</code>）。</td></tr>
+      <tr><td>IDE 里打开工程发现 <code>inet/...</code> 头文件标红</td><td>未勾选项目对 <code>inet</code> 的依赖或未触发构建。</td><td>右键项目 → <code>Properties → Project References</code> 确认勾选了 <code>inet</code>，再点击 <code>Build Project</code>。</td></tr>
+      <tr><td>开启 gPTP 时报错时间分辨率不足</td><td>INET 4.7 的 IEEE 802.1AS 强制要求飞秒级时钟精度。</td><td>确保 <code>omnetpp.ini</code> 的 <code>[General]</code> 段包含 <code>simtime-resolution = fs</code>（本工程已默认配好）。</td></tr>
+      <tr><td>运行 <code>opp_run</code> 偶发极小概率 SIGILL 退出</td><td>本机 INET 4.7 二进制的已知偶发特性（约 3~5% 概率）。</td><td>重新运行一次即可；批量脚本 <code>run_omnetpp_suite.sh</code> 与 Web 后端已内置自动重试机制。</td></tr>
+      <tr><td>跑 <code>ExpL_ExternalHilCoSim</code> 时 <code>hilStepsFallback &gt; 0</code></td><td>忘了先启动外部 UDP HIL 服务端，C++ 自动安全回退到了内部模型。</td><td>先在另一个终端运行 <code>python3 hil/hil_plant_server.py --port 19500</code>，再启动 <code>ExpL</code>。</td></tr>
+      <tr><td>启动 <code>./web/start.sh</code> 提示端口被占用</td><td>8088 端口已有旧的后端进程在运行。</td><td>换端口启动：<code>PORT=8090 ./web/start.sh</code>，或 <code>pkill -f "uvicorn app:app"</code> 清理旧进程。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip"><strong>最后送给新人的建议：</strong>不要害怕把代码改坏！你可以先在 <code>simulations/omnetpp.ini</code> 底部复制一段 <code>[Config ...]</code> 起个新名字做实验，或者用 <code>git init &amp;&amp; git commit</code> 给当前已经全部跑通的完美版本打一个初始存档点，之后就可以放心地在 OMNeT++ IDE 中自由探索与二次开发了！</div>
+
+  <div class="page-footer">tsn-four-cylinder-hydraulic · 新人入门、开发流程与二次扩展实战指南 · 编制日期：2026年12月6日</div>
+</main>
+
+<div class="toolbar">
+  <button onclick="window.print()">🖨 打印 / 保存为 PDF</button>
+  <button onclick="document.getElementById('toc').scrollIntoView({behavior:'smooth'})">↑ 返回目录</button>
+</div>
+</body>
+</html>
