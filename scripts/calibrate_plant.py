@@ -149,8 +149,12 @@ def main():
     calibrated, rmse_before, rmse_after = calibrate(measured)
     improvement_pct = (1.0 - rmse_after / max(1e-9, rmse_before)) * 100.0
 
+    try:
+        measured_rel = str(bench_csv.resolve().relative_to(ROOT))
+    except ValueError:
+        measured_rel = str(bench_csv)
     report = {
-        "measured_csv": str(bench_csv),
+        "measured_csv": measured_rel,
         "rmse_before_mm": round(rmse_before, 4),
         "rmse_after_mm": round(rmse_after, 4),
         "improvement_pct": round(improvement_pct, 2),

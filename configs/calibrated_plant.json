@@ -1,5 +1,5 @@
 {
-  "measured_csv": "/home/atlsa/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic/sample_results/bench_measured.csv",
+  "measured_csv": "sample_results/bench_measured.csv",
   "rmse_before_mm": 0.2948,
   "rmse_after_mm": 0.046,
   "improvement_pct": 84.4,

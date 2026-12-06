@@ -1,4 +1,4 @@
-INET_PROJ ?= /home/atlsa/inet-4.7.0
+INET_PROJ ?= $(HOME)/inet-4.7.0
 
 all: checkmakefiles
 	cd src && $(MAKE)

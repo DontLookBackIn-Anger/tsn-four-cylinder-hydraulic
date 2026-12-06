@@ -48,7 +48,7 @@ pip3 install -r requirements.txt
 ```
 
 ### 3. 加载 OMNeT++ 环境并编译 C++ 仿真动态库
-> **跨机器提示**：如果你的 INET 4.7.0 不在 `/home/atlsa/inet-4.7.0`，只需在 `make makefiles` 时通过 `INET_PROJ=...` 指定你的实际 INET 路径即可。
+> **跨机器提示**：如果你的 INET 4.7.0 不在 `~/inet-4.7.0`，只需在 `make makefiles` 时通过 `INET_PROJ=...` 指定你的实际 INET 路径即可。
 
 ```bash
 source ~/omnetpp-6.5.0/setenv

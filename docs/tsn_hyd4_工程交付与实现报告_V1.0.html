@@ -82,7 +82,7 @@ code{background:#edf4f7;color:#144d63;padding:1px 5px;border-radius:4px;font-fam
       <strong>文档版本</strong><span>V1.1（全栈扩展完成版：含 802.1CB FRER / M06 自动排程 / UDP HIL 与参数标定）</span>
       <strong>编制日期</strong><span>2026年12月6日</span>
       <strong>新工程名称</strong><span><code>tsn-four-cylinder-hydraulic</code>（工作台标识：TSN-HYD4 Lab）</span>
-      <strong>工程路径</strong><span><code>/home/atlsa/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic</code></span>
+      <strong>工程路径</strong><span><code>~/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic</code></span>
       <strong>设计基线</strong><span>《基于TSN的四液压缸分布式同步控制仿真系统_应用插件设计报告_V0.1》及 <code>tsn-distributed-control</code></span>
       <strong>运行环境</strong><span>OMNeT++ 6.5.0 · INET 4.7.0 · C++17 · Python 3.10 · FastAPI / Uvicorn</span>
     </div>
@@ -211,7 +211,7 @@ code{background:#edf4f7;color:#144d63;padding:1px 5px;border-radius:4px;font-fam
   <h2>五、现在做到了什么：新工程全景拆解</h2>
 
   <h3>5.1 工程选址、命名与代码规模</h3>
-  <p>工程独立创建于 OMNeT++ 官方示例工作区 <code>/home/atlsa/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic</code>（与参考工程 <code>tsn-distributed-control</code> 物理隔离，零侵入），并配置了完整的 <code>.project</code>、<code>.oppbuildspec</code>、<code>.nedfolders</code> 与 <code>Makefile</code>，可直接被 OMNeT++ IDE 识别编译。核心自研源码（不含 <code>opp_msgtool</code> 自动生成的报文序列化文件）共 <strong>3,737 行</strong>（含生成文件总计 6,423 行）：</p>
+  <p>工程独立创建于 OMNeT++ 官方示例工作区 <code>~/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic</code>（与参考工程 <code>tsn-distributed-control</code> 物理隔离，零侵入），并配置了完整的 <code>.project</code>、<code>.oppbuildspec</code>、<code>.nedfolders</code> 与 <code>Makefile</code>，可直接被 OMNeT++ IDE 识别编译。核心自研源码（不含 <code>opp_msgtool</code> 自动生成的报文序列化文件）共 <strong>3,737 行</strong>（含生成文件总计 6,423 行）：</p>
   <pre class="code">tsn-four-cylinder-hydraulic/
 ├── Makefile / .project / .oppbuildspec   # OMNeT++ 6.5.0 标准工程与 INET 4.7.0 链接配置
 ├── src/                                  # [Engine A] OMNeT++/INET C++ 协议级仿真核心
@@ -395,7 +395,7 @@ code{background:#edf4f7;color:#144d63;padding:1px 5px;border-radius:4px;font-fam
   <h2>八、工程复现与快速上手指南</h2>
   <h4>1. 编译 OMNeT++ / INET C++ 仿真共享库</h4>
   <pre class="code">source ~/omnetpp-6.5.0/setenv
-cd /home/atlsa/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic
+cd ~/omnetpp-6.5.0/samples/tsn-four-cylinder-hydraulic
 make makefiles
 make MODE=release -j$(nproc)</pre>
 
