@@ -1,0 +1,5 @@
+# TSN-HYD4 Lab Web 仿真工作台后端依赖
+# 注：独立 Python 快速仿真引擎 (python_sim/four_cylinder.py)、M06 排程器、参数标定与 HIL 服务端均仅依赖 Python 标准库，无需额外安装
+fastapi>=0.110.0
+uvicorn>=0.29.0
+pydantic>=2.6.0
