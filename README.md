@@ -5,11 +5,43 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/License-LGPL--3.0-green.svg)](https://www.gnu.org/licenses/lgpl-3.0.html)
 
-本项目是面向大型液压同步装备的**双引擎 + 全协议栈 TSN 分布式网络控制仿真系统**，支持：
+## 项目背景与设计目的
 
-1. **引擎 A（OMNeT++ 6.5.0 + INET 4.7.0 真实 TSN 协议级联合仿真）**：完整实现 IEEE 802.1Qbv (TAS)、802.1Qav (CBS)、802.1Q 严格优先级、802.1AS (gPTP + 自研阻尼 PI 时钟伺服 `PiClockServo`)、**802.1CB (FRER 多跳双环链路断裂零丢包)**、**M06 门控联合自动排程**以及 **UDP 半实物 (HIL) / FMU 外部对象对接**，内置 **18 组对照实验**。
-2. **引擎 B（独立 Python 快速仿真引擎）**：纯标准库运行，支持单差压降阶与双腔非对称压力 ($p_A/p_B$) + 三自由度刚性承载平台、5 种同步控制算法与台架实测参数辨识标定。
-3. **七页面中文 Web 工作台 (H01~H07)**：通过 `./web/start.sh` 启动 FastAPI 后端联动真实 OMNeT++ 与 Python 引擎，或直接用浏览器打开根目录 `ui.html` 离线运行。
+在大型液压压力机、径向锻造机、盾构推进及重型同步顶升平台等工业装备中，**四个液压缸需要在偏载、动态扰动与结构耦合条件下保持亚毫米级位置同步**。随着工业控制向**分布式网络化架构**演进（4 个现场传感/伺服阀执行站 + 4 个独立控制器经工业以太网互联），传统以太网在车间高清视觉检测、诊断视频等非实时大流量拥塞下会产生毫秒级排队抖动与丢包，极易导致多缸失步、平台倾覆甚至闭环失稳。
+
+本项目旨在构建一套**“确定性工业网络协议栈（TSN）+ 多缸液压连续动力学 + 分布式同步控制 + 半实物对接”统一时钟联合仿真平台**，核心目标包括：
+1. **打破“网络仿真不管物理对象、控制仿真只用固定延迟”的壁垒**：在 OMNeT++ 6.5.0 + INET 4.7.0 唯一离散事件主时钟下，严格隔离跨缸状态访问（所有同步信息 100% 经 TSN 交换机实际传输），真实复现网络排队、门控、同步与断链对液压同步精度的影响。
+2. **量化验证 TSN 全协议栈在多缸同步控制中的确定性增益**：在同一物理与控制基线下，系统对比普通以太网 FIFO、802.1Q 严格优先级、802.1Qav CBS、802.1Qbv TAS、802.1AS gPTP 及 802.1CB FRER 的端到端时延、截止期违约率与同步精度。
+3. **提供从算法预研到工程落地的全链路科研/开发工作台**：同时兼顾毫秒级快速调参（Python/浏览器引擎）、协议级高置信度验证（OMNeT++/INET 引擎）以及向真实液压台架/FMU 的平滑过渡（参数辨识标定 + UDP 半实物 HIL 桥接）。
+
+---
+
+## 本项目都实现了什么（核心交付全景）
+
+1. **真实 OMNeT++ 6.5.0 + INET 4.7.0 TSN 全协议栈联合仿真引擎（`src/` + `simulations/`）**
+   - **标准化插件接口**：落地 `IPlant` / `ISensor` / `IActuator` / `IController` / `ITransport` C++ 公共接口（`src/common/Interfaces.h`）及 `hyd4.position` / `hyd4.command` / `hyd4.sync` 协议报文（`src/protocols/HydMessages.msg`）。
+   - **完整 TSN 协议栈支持**：涵盖 **IEEE 802.1Qbv**（时间感知门控整形 TAS）、**IEEE 802.1Qav**（信用整形 CBS）、**IEEE 802.1Q**（严格优先级）、**IEEE 802.1AS**（gPTP 时间同步，内置自研阻尼限幅 PI 时钟伺服 `PiClockServo` 解决长时门控下的时钟发散问题）以及 **IEEE 802.1CB**（FRER 多跳双环帧复制与消除）。
+   - **双网络拓扑 & 18 组对照实验**：内置单核心星型拓扑（`FourCylinderTsnNetwork.ned`）与四交换机多跳双环冗余拓扑（`FourCylinderRedundantRingNetwork.ned`），共 18 组开箱即用的对照实验配置（`ExpA ~ ExpL`）。
+2. **双保真度四液压缸耦合动力学引擎（`src/plant/HydraulicPlatformPlant.*`）**
+   - 支持 **单差压降阶模型 (`reduced`)** 与 **双腔非对称压力模型 (`dual_chamber`, 无杆腔 $p_A$ / 有杆腔 $p_B$)**，采用细步长（$\le 0.1\text{ ms}$）四阶龙格库塔（RK4）积分。
+   - 支持**三自由度刚性承载平台几何耦合（升降 / 俯仰 / 横滚）**、共用泵站供油压降耦合与伺服阀死区；严格区分输出**逐缸跟踪 RMSE** 与**平均位置跟踪 RMSE**。
+3. **5 种分布式同步控制算法与任务时序模型（`src/control/HydraulicSyncControllerApp.cc`）**
+   - 内置**独立 PID**、**主从同步（Master-Slave）**、**均值交叉耦合（Cross-Coupled）**、**相邻环形耦合（Adjacent-Coupled）**及**滑模交叉耦合（Sliding-Mode Sync, SMC）**五种控制律；支持控制器任务计算耗时（`computeTime`）、最大数据年龄检查（`maxDataAge`）与截止期锁止保护。
+4. **M06 门控联合自动排程器与全类型故障注入（`scripts/m06_scheduler.py` + `simulations/fault_*.xml`）**
+   - 自动综合 4 缸最优错峰采样相位（`0 / 26 / 52 / 78 μs`）与紧凑 802.1Qbv 门控表（压缩至 `230 μs` 控制窗），直接生成 `simulations/m06_auto_schedule.ini` 并给出可调度性证明（WCRT）。
+   - 支持偏载突增、随机丢包、控制器节点宕机自动恢复、上主干交换机断裂、伺服阀卡滞、位移传感器噪声与偏置等复合故障注入。
+5. **物理参数辨识标定与半实物（HIL / FMU）UDP 桥接（`scripts/calibrate_plant.py` + `hil/`）**
+   - C++ `ExternalHilBridge.h` 支持 `modelMode = "external_hil"`，通过轻量 UDP 协议与外部台架/Simulink/FMU 服务（`hil/hil_plant_server.py`）实时闭环联调，超时自动安全回退内部 RK4 模型。
+   - 参数辨识脚本可基于台架实测 CSV 自动拟合液压物理参数并生成 `simulations/calibrated_plant.ini`。
+6. **独立 Python 快速引擎 & 七页面中文 Web 仿真工作台（`python_sim/` + `web/` + `ui.html`）**
+   - 纯标准库 Python 引擎毫秒级完成四缸仿真与批量对照基准测试；
+   - FastAPI 后端 + **H01~H07 七页面中文 Web 工作台**支持在线驱动真实 OMNeT++ 仿真、自动解析 `.sca/.vec` 渲染四缸位移/同步误差/压力/阀指令曲线与平台姿态动画，亦可直接打开 `ui.html` 零后端离线演示。
+
+### 核心实测亮点（8.0s 仿真基线）
+- **TSN 802.1Qbv 抗拥塞**：120Mbps 拥塞下，E2E P99 时延从普通以太网 `30,003.84 μs` 降至 **`128.40 μs`**（降低 **233.7 倍**），最大同步误差从 `61.09 mm`（失步）降至 **`0.547 mm`**（精度提升 **111.6 倍**，0 截止期违约）。
+- **多跳双环 IEEE 802.1CB FRER 断链零丢包**：`t = 3.0~5.5s` 上主干交换机宕机时，无 FRER 丢失 5,000 帧且 RMSE 恶化至 `15.11 mm`；开启 FRER 后 **0 丢包**，RMSE 稳定在 **`0.498 mm`**。
+- **先进同步算法增益**：重度偏载（0.50）下，滑模同步控制（SMC）将最大同步误差较独立 PID 降低 **39.4%**（`1.399 mm → 0.848 mm`）。
+- **半实物 HIL 与参数标定**：`ExpL_ExternalHilCoSim` 完成 **1,599 / 1,599 步** UDP 实时联调零回退；台架含噪数据参数辨识将拟合 RMSE 由 `0.2948 mm` 降至 **`0.0460 mm`**（误差降低 **84.4%**）。
 
 ---
 
